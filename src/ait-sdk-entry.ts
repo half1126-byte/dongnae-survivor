@@ -31,9 +31,9 @@ declare global {
 const isTossSupported =
   typeof loadFullScreenAd?.isSupported === 'function' && loadFullScreenAd.isSupported();
 
-// 가로 화면 고정 및 플레이 중 화면 꺼짐 방지 (토스 게임 출시 가이드 준수)
+// 세로 화면 고정 및 플레이 중 화면 꺼짐 방지 (토스 게임 출시 가이드 준수)
 try {
-  setDeviceOrientation?.({ type: 'landscape' })?.catch(() => {});
+  setDeviceOrientation?.({ type: 'portrait' })?.catch(() => {});
   setScreenAwakeMode?.({ enabled: true })?.catch(() => {});
 } catch (_) {}
 

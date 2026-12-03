@@ -4,7 +4,7 @@
   "description": "출근길 지옥철과 동네 사거리에서 살아남는 원터치 생존 액션 게임",
   "start_url": "./index.html",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "portrait",
   "background_color": "#0b0f19",
   "theme_color": "#0b0f19",
   "icons": [
