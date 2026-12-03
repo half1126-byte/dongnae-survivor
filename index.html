@@ -3323,17 +3323,18 @@
       fireboss:    { sheet: 'bosses',  cell: [1, 2], name: '변이 재난통제 사령관',     hp: 48000,  spd: 4.35, dmg: 48, scale: [4.85, 5.25], r: 1.58, xp: 850, boss: true, goldDrop: 32, patternName: '십자 화염참격 & 2페이즈 각성' }
     };
 
+    // 밸런스 패치(12/3): 1~3분 체력 급증(분당 2.7배)을 완만하게, 6분 급등·후반 피해 소폭 완화
     // Smoothly Paced 1-Minute Progression Table (scales cleanly with Normal 1.0x -> Hard 1.55x -> Hell 2.35x!)
     const MINUTE_WAVE_TIERS = [
       { min: 0, label: '1단계 · 출근길 시작',      hp: 0.92, spd: 0.95, dmg: 0.95, rate: 3.10, fronts: 2, pool: [['office', 0.34], ['office_f', 0.28], ['student', 0.24], ['guard_old', 0.14]] },
-      { min: 1, label: '2단계 · 역세권 인파 쇄도', hp: 1.38, spd: 1.02, dmg: 1.14, rate: 4.30, fronts: 3, pool: [['office_f', 0.20], ['student', 0.22], ['bottle', 0.20], ['sprinter', 0.22], ['kickboard', 0.16]] },
-      { min: 2, label: '3단계 · 등산객·킥보드 기습', hp: 1.98, spd: 1.08, dmg: 1.32, rate: 5.50, fronts: 3, pool: [['ajumma', 0.20], ['bottle', 0.18], ['hiker', 0.24], ['kickboard', 0.26], ['lpg', 0.12]] },
-      { min: 3, label: '4단계 · 피크타임 폭주족',  hp: 2.75, spd: 1.13, dmg: 1.52, rate: 6.75, fronts: 4, pool: [['sprinter', 0.16], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28], ['shieldguard', 0.18]] },
-      { min: 4, label: '5단계 · 방역·방패 포위망', hp: 3.72, spd: 1.18, dmg: 1.72, rate: 7.95, fronts: 4, pool: [['kickboard', 0.16], ['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.22], ['shieldguard', 0.22]] },
-      { min: 5, label: '6단계 · 정전 도심 대혼란', hp: 4.90, spd: 1.22, dmg: 1.94, rate: 9.15, fronts: 4, pool: [['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.20], ['karaoke', 0.20], ['brute', 0.20]] },
-      { min: 6, label: '7단계 · 마감세일 카트돌격', hp: 6.30, spd: 1.26, dmg: 2.16, rate: 10.35, fronts: 5, pool: [['karaoke', 0.18], ['cart', 0.34], ['shieldguard', 0.24], ['brute', 0.24]] },
-      { min: 7, label: '8단계 · 중장갑 철거 총공세', hp: 7.85, spd: 1.30, dmg: 2.38, rate: 11.55, fronts: 5, pool: [['lpg', 0.14], ['cart', 0.28], ['karaoke', 0.16], ['shieldguard', 0.20], ['brute', 0.22]] },
-      { min: 8, label: '최종단계 · 사령관 결전',   hp: 9.50, spd: 1.34, dmg: 2.60, rate: 12.75, fronts: 5, pool: [['cart', 0.26], ['shieldguard', 0.26], ['karaoke', 0.14], ['brute', 0.34]] }
+      { min: 1, label: '2단계 · 역세권 인파 쇄도', hp: 1.30, spd: 1.02, dmg: 1.14, rate: 4.30, fronts: 3, pool: [['office_f', 0.20], ['student', 0.22], ['bottle', 0.20], ['sprinter', 0.22], ['kickboard', 0.16]] },
+      { min: 2, label: '3단계 · 등산객·킥보드 기습', hp: 1.75, spd: 1.08, dmg: 1.32, rate: 5.50, fronts: 3, pool: [['ajumma', 0.20], ['bottle', 0.18], ['hiker', 0.24], ['kickboard', 0.26], ['lpg', 0.12]] },
+      { min: 3, label: '4단계 · 피크타임 폭주족',  hp: 2.40, spd: 1.13, dmg: 1.52, rate: 6.75, fronts: 4, pool: [['sprinter', 0.16], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28], ['shieldguard', 0.18]] },
+      { min: 4, label: '5단계 · 방역·방패 포위망', hp: 3.30, spd: 1.18, dmg: 1.72, rate: 7.95, fronts: 4, pool: [['kickboard', 0.16], ['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.22], ['shieldguard', 0.22]] },
+      { min: 5, label: '6단계 · 정전 도심 대혼란', hp: 4.55, spd: 1.22, dmg: 1.94, rate: 9.15, fronts: 4, pool: [['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.20], ['karaoke', 0.20], ['brute', 0.20]] },
+      { min: 6, label: '7단계 · 마감세일 카트돌격', hp: 5.80, spd: 1.26, dmg: 2.05, rate: 10.35, fronts: 5, pool: [['karaoke', 0.18], ['cart', 0.34], ['shieldguard', 0.24], ['brute', 0.24]] },
+      { min: 7, label: '8단계 · 중장갑 철거 총공세', hp: 7.40, spd: 1.30, dmg: 2.22, rate: 11.55, fronts: 5, pool: [['lpg', 0.14], ['cart', 0.28], ['karaoke', 0.16], ['shieldguard', 0.20], ['brute', 0.22]] },
+      { min: 8, label: '최종단계 · 사령관 결전',   hp: 9.20, spd: 1.34, dmg: 2.40, rate: 12.75, fronts: 5, pool: [['cart', 0.26], ['shieldguard', 0.26], ['karaoke', 0.14], ['brute', 0.34]] }
     ];
 
     const MID_MINUTE_AMBUSHES = [
@@ -3380,7 +3381,7 @@
     function getDifficultyFactor() {
       if (saveData.difficulty === 'hell') {
         // 3단계 지옥 (Hell): 최상위 엔드 콘텐츠 — 고밀도 물량·빠른 예고·무료 회복 제한·골드 2.0배!
-        return { hp: 2.35, bossHp: 2.65, spd: 1.22, dmg: 1.80, hazardDmg: 1.75, density: 1.82, telegraphMult: 0.78, projSpd: 0.92, frenzyChance: 0.16, gold: 2.00 };
+        return { hp: 2.35, bossHp: 2.65, spd: 1.22, dmg: 1.65, hazardDmg: 1.75, density: 1.82, telegraphMult: 0.78, projSpd: 0.92, frenzyChance: 0.16, gold: 2.00 };
       }
       if (saveData.difficulty === 'hard') {
         // 2단계 하드 (Hard): 영구 강화·진화 빌드 숙련자용 매운맛 — 양면 기습·결계 수축·골드 1.45배!
@@ -4219,7 +4220,7 @@
           const near = findNearestEnemy(9.0);
           const ang = near ? Math.atan2(near.z - player.z, near.x - player.x) : player.aimAngle;
           const reach = (bat.evolved ? 5.6 : 4.3 + bat.level * 0.28) * st.areaMult;
-          const dmg = (bat.evolved ? 95 : 27 + bat.level * 12) * st.dmgMult;
+          const dmg = (bat.evolved ? 125 : 27 + bat.level * 12) * st.dmgMult; // 밸런스: 진화 체감 상향
 
           SFX.batSwing();
           spawnSlashWave(ang, reach, bat.evolved ? 0xf43f5e : 0xfef08a, bat.evolved);
@@ -4292,9 +4293,9 @@
       if (stun) {
         stun.cdTimer -= dt;
         if (stun.cdTimer <= 0) {
-          stun.cdTimer = Math.max(0.34, (stun.evolved ? 0.68 : 1.35 - stun.level * 0.1) * st.cdMult);
+          stun.cdTimer = Math.max(0.34, (stun.evolved ? 0.60 : 1.35 - stun.level * 0.1) * st.cdMult);
           const chains = stun.evolved ? 7 : 2 + Math.floor(stun.level * 0.9);
-          const dmg = (stun.evolved ? 60 : 22 + stun.level * 8) * st.dmgMult;
+          const dmg = (stun.evolved ? 92 : 30 + stun.level * 10) * st.dmgMult; // 밸런스: 약세 상향
           let cx = player.x, cz = player.z;
           const hitSet = new Set();
           for (let k = 0; k < chains; k++) {
@@ -4377,7 +4378,7 @@
               x: hoverX, z: hoverZ,
               vx: Math.cos(a) * 18, vz: Math.sin(a) * 18,
               target, life: 1.4,
-              dmg: (dr.evolved ? 46 : 19 + dr.level * 7) * st.dmgMult,
+              dmg: (dr.evolved ? 70 : 19 + dr.level * 7) * st.dmgMult, // 밸런스: 진화 후 단일 약화 보정
               mesh
             });
           }
@@ -4410,7 +4411,7 @@
                 vx: Math.cos(a) * 5.2, vz: Math.sin(a) * 5.2,
                 life: 3.2, tick: 0,
                 r: 3.2 * st.areaMult,
-                dmg: 38 * st.dmgMult,
+                dmg: 58 * st.dmgMult, // 밸런스: 진화 후 광역 약화 보정
                 mesh
               });
             } else {
@@ -4467,7 +4468,7 @@
                 vx: Math.cos(a) * 23, vz: Math.sin(a) * 23,
                 pierce: ng.evolved ? 4 : (ng.level >= 3 ? 2 : 1),
                 life: 0.85,
-                dmg: (ng.evolved ? 28 : 13 + ng.level * 4.5) * st.dmgMult,
+                dmg: (ng.evolved ? 23 : 10.5 + ng.level * 3.4) * st.dmgMult, // 밸런스: 단일 과다 -20%
                 hitSet: new Set(),
                 mesh
               });
@@ -4525,7 +4526,7 @@
               evolved: fr.evolved,
               tx, tz,
               y: 10.5,
-              dmg: (fr.evolved ? 95 : 42 + fr.level * 14) * st.dmgMult,
+              dmg: (fr.evolved ? 72 : 32 + fr.level * 10.5) * st.dmgMult, // 밸런스: 광역 과다 -25%
               rad: (fr.evolved ? 4.3 : 2.9 + fr.level * 0.25) * st.areaMult,
               mesh
             });
@@ -4586,7 +4587,7 @@
               x: player.x, z: player.z,
               vx: Math.cos(a) * 13.5, vz: Math.sin(a) * 13.5,
               life: 1.2,
-              dmg: (ib.evolved ? 72 : 34 + ib.level * 11) * st.dmgMult,
+              dmg: (ib.evolved ? 88 : 40 + ib.level * 13) * st.dmgMult, // 밸런스: 약세 +20%
               mesh
             });
           }
@@ -4620,7 +4621,7 @@
               vx: Math.cos(ta) * 19.5,
               vz: Math.sin(ta) * 19.5,
               life: (len + 0.85) / 19.5,
-              dmg: (pr.evolved ? 64 : 28 + pr.level * 9.5) * st.dmgMult,
+              dmg: (pr.evolved ? 78 : 33 + pr.level * 11) * st.dmgMult, // 밸런스: 약세 +20%
               hitSet: new Set(),
               mesh
             });
