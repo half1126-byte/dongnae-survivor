@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ait-docs": {
+      "type": "http",
+      "url": "https://developers-apps-in-toss.toss.im/~gitbook/mcp"
+    },
+    "ait-console": {
+      "type": "http",
+      "url": "https://mcp.toss.im/adapters/apps-in-toss-console/mcp",
+      "auth": {
+        "CLIENT_ID": "mcp-gateway"
+      }
+    }
+  }
+}

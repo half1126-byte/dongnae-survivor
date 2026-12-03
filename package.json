@@ -1,0 +1,20 @@
+{
+  "name": "dongnae-survivor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build:web": "vite build",
+    "build": "vite build && npx ait build",
+    "deploy": "npx ait deploy"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  }
+}

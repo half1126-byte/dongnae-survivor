@@ -1,0 +1,111 @@
+name: Auto Deploy (GitHub Pages + Apps in Toss Console CI/CD)
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+    inputs:
+      deploy_memo:
+        description: "앱인토스 콘솔 배포 메모"
+        required: false
+        default: "[Production] GitHub Actions 자동 배포"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "dongnae-survivor-deploy"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pages:
+    name: 1. GitHub Pages 모바일 웹 자동 배포
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare static web bundle
+        run: |
+          mkdir -p _site
+          cp index.html manifest.json icon-600.png .nojekyll _site/
+          cp -r assets _site/assets
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Print Live Test Links to Summary
+        run: |
+          echo "### 🌐 모바일 웹 즉시 실행 링크" >> $GITHUB_STEP_SUMMARY
+          echo "- **일반 플레이**: ${{ steps.deployment.outputs.page_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **내부 QA 전체 해금 모드**: ${{ steps.deployment.outputs.page_url }}?qa=unlock" >> $GITHUB_STEP_SUMMARY
+
+  deploy-apps-in-toss:
+    name: 2. 앱인토스(.ait) 빌드 & 콘솔 무인 업로드
+    runs-on: ubuntu-latest
+    env:
+      AIT_API_KEY: ${{ secrets.AIT_API_KEY }}
+      AIT_WORKSPACE: ${{ secrets.AIT_WORKSPACE }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies & Build .ait bundle
+        run: |
+          npm install
+          npm run build
+
+      - name: Upload .ait + Console Graphics Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dongnae-survivor-ait-release-bundle
+          path: |
+            *.ait
+            dist/**/*.ait
+            console-assets/*
+          if-no-files-found: warn
+
+      - name: Direct Upload to Apps in Toss Console via CLI (ait deploy)
+        if: env.AIT_API_KEY != ''
+        run: |
+          MEMO="${{ github.event.inputs.deploy_memo || format('[Production] {0}', github.sha) }}"
+          echo "🚀 앱인토스 콘솔로 .ait 번들을 직접 업로드합니다..."
+          set +e
+          if [ -n "$AIT_WORKSPACE" ]; then
+            DEPLOY_OUT=$(npx ait deploy "$AIT_WORKSPACE" "$AIT_API_KEY" -m "$MEMO" --timeout 180 2>&1)
+          else
+            DEPLOY_OUT=$(npx ait deploy --api-key "$AIT_API_KEY" -m "$MEMO" --timeout 180 2>&1)
+          fi
+          STATUS=$?
+          set -e
+          echo "$DEPLOY_OUT"
+          echo "### 🚀 앱인토스 콘솔 자동 배포 결과" >> $GITHUB_STEP_SUMMARY
+          echo '```text' >> $GITHUB_STEP_SUMMARY
+          echo "$DEPLOY_OUT" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit $STATUS
+
+      - name: Guide if AIT_API_KEY is not configured yet
+        if: env.AIT_API_KEY == ''
+        run: |
+          echo "### ℹ️ 앱인토스 콘솔 무인 업로드 활성화 안내" >> $GITHUB_STEP_SUMMARY
+          echo "앱인토스 콘솔(워크스페이스 → 왼쪽 메뉴 **키**)에서 발급한 API 키를 GitHub 저장소 **Settings → Secrets and variables → Actions → New repository secret (`AIT_API_KEY`)**에 등록하면, 다음 푸시부터 콘솔 접속 없이 `.ait` 번들이 자동 업로드되고 QR 테스트 스킴(`intoss-private://`)이 발급됩니다." >> $GITHUB_STEP_SUMMARY

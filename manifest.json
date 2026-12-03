@@ -1,0 +1,18 @@
+{
+  "name": "동네 서바이버 : 지옥철 웨이브",
+  "short_name": "동네서바이버",
+  "description": "출근길 지옥철과 동네 사거리에서 살아남는 원터치 생존 액션 게임",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "./icon-600.png",
+      "sizes": "600x600",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
