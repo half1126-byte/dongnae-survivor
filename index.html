@@ -413,7 +413,17 @@
         display: none !important;
       }
     }
+    /* 내부 테스트 전용 요소: ?qa=unlock 주소에서만 보임 */
+    html:not(.qa-mode) .qa-only { display: none !important; }
   </style>
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('qa') === 'unlock' || q.get('unlock') === 'all') document.documentElement.classList.add('qa-mode');
+      } catch (e) {}
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -463,7 +473,7 @@
     </div>
 
     <!-- Row 2: Active Mini Equipment Strip + Compact Quick Controls -->
-    <div class="safe-webview-left flex items-center justify-between gap-1 w-full relative">
+    <div class="safe-webview-left ait-capsule-clearance flex items-center justify-between gap-1 w-full relative">
       <!-- Equipped-Only Mini Slots + Next Event Micro Tag -->
       <div class="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto no-scrollbar py-0.5">
         <div id="hud-weapons" class="flex items-center gap-0.5 shrink-0"></div>
@@ -478,10 +488,7 @@
         <button id="btn-speed" type="button" class="bg-slate-950/80 border border-sky-500/40 px-2 py-1 rounded-lg text-[10px] font-black text-sky-300 hover:text-white active:scale-95 transition whitespace-nowrap">
           ⚡ 1.0x 🔒
         </button>
-        <button id="btn-fx-opacity" type="button" class="bg-slate-950/80 border border-slate-700/70 px-1.5 py-1 rounded-lg text-[10px] font-black text-slate-200 hover:text-white active:scale-95 transition whitespace-nowrap">
-          ✨ 시인성 100%
-        </button>
-        <button id="btn-hud-feedback" type="button" class="bg-emerald-950/85 border border-emerald-400/60 px-2 py-1 rounded-lg text-[10px] font-black text-emerald-300 hover:text-white active:scale-95 transition whitespace-nowrap">
+        <button id="btn-hud-feedback" type="button" class="qa-only bg-emerald-950/85 border border-emerald-400/60 px-2 py-1 rounded-lg text-[10px] font-black text-emerald-300 hover:text-white active:scale-95 transition whitespace-nowrap">
           📝 피드백
         </button>
         <button id="btn-hud-drawer" type="button" class="lg:hidden bg-slate-950/80 border border-slate-600/80 px-2 py-1 rounded-lg text-[10px] font-black text-slate-200 active:scale-95 transition">
@@ -490,6 +497,9 @@
 
         <!-- Secondary Controls: Inline on Desktop (lg:flex), Compact Popover on Mobile! -->
         <div id="hud-more-menu" class="hidden lg:flex items-center gap-1 absolute lg:static right-0 top-8 z-30 bg-slate-950/92 lg:bg-transparent p-1.5 lg:p-0 rounded-xl border border-slate-700/80 lg:border-0 shadow-2xl lg:shadow-none backdrop-blur-md">
+          <button id="btn-fx-opacity" type="button" class="hud-pill bg-slate-950/80 border border-slate-700/70 px-1.5 py-1 rounded-lg text-[10px] font-black text-slate-200 hover:text-white active:scale-95 transition whitespace-nowrap">
+          ✨ 시인성 100%
+        </button>
           <button id="btn-recipe" type="button" class="hud-pill px-2 py-1 rounded-lg text-[10px] font-black text-amber-300 hover:text-white active:scale-95 transition whitespace-nowrap">
             📖 진화표
           </button>
@@ -557,7 +567,7 @@
     <!-- Top Floating Status & Resource Bar (Respects Apps in Toss Safe Area & Right Capsule) -->
     <div class="w-full max-w-6xl mx-auto px-3 sm:px-5 pt-2 pb-1.5 ait-safe-top ait-capsule-clearance flex items-center justify-between gap-2 shrink-0 z-20">
       <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 text-[10px] font-extrabold text-cyan-300 backdrop-blur-md">
+        <div class="qa-only inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 text-[10px] font-extrabold text-cyan-300 backdrop-blur-md">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
           <span id="ait-env-badge">앱인토스 규격 v3.0</span>
         </div>
@@ -584,7 +594,7 @@
         <button id="btn-lobby-bgm" type="button" class="bg-slate-950/80 border border-emerald-400/35 hover:border-emerald-300 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold text-emerald-300 active:scale-95 transition">
           🎵 BGM ON
         </button>
-        <button id="btn-lobby-feedback" type="button" class="px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold bg-emerald-950/85 border border-emerald-400/55 text-emerald-300 hover:bg-emerald-900/80 active:scale-95 transition">
+        <button id="btn-lobby-feedback" type="button" class="qa-only px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold bg-emerald-950/85 border border-emerald-400/55 text-emerald-300 hover:bg-emerald-900/80 active:scale-95 transition">
           📝 내부 피드백·링크
         </button>
       </div>
@@ -846,7 +856,7 @@
   <section id="gameover-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-slate-950/88 backdrop-blur-md pointer-events-auto">
     <div class="tds-surface rounded-3xl w-full max-w-md p-6 text-center border border-white/10">
       <div id="go-badge" class="inline-block px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-black mb-1">출근길 조난</div>
-      <h2 id="go-title" class="font-display text-2xl sm:text-3xl text-white mb-1">보스 웨이브에 쓰러졌어요</h2>
+      <h2 id="go-title" class="font-display text-2xl sm:text-3xl text-white mb-1">출근길 인파에 쓰러졌어요</h2>
       <p id="go-subtitle" class="text-xs text-[#b0b8c1] mb-4">능력치 연구소와 무기고를 강화하면 훨씬 수월하게 돌파할 수 있어요</p>
 
       <div class="grid grid-cols-3 gap-2 mb-4">
@@ -867,7 +877,7 @@
       <div class="flex flex-col gap-2">
         <div id="revive-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button id="btn-revive" type="button" class="py-2.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow active:scale-95 transition">
-            <span class="ad-badge" style="background:rgba(0,0,0,0.2);color:#fff;">Ad</span>광고 보고 100% 부활
+            <span class="ad-badge" style="background:rgba(0,0,0,0.2);color:#fff;">Ad</span>광고 보고 체력 가득 부활
           </button>
           <button id="btn-revive-gem" type="button" class="py-2.5 px-3 rounded-2xl bg-[#3182f6] hover:bg-[#1b64da] text-white font-extrabold text-xs shadow active:scale-95 transition">
             💎 30 다이아 즉시 부활
@@ -878,7 +888,7 @@
           <span class="ad-badge" style="background:rgba(0,0,0,0.2);color:#fff;">Ad</span>정산 골드 2배로 받기 (<span id="go-double-preview">+0🪙</span> 추가)
         </button>
 
-        <button id="btn-gameover-feedback" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-300 font-extrabold text-xs active:scale-95 transition">
+        <button id="btn-gameover-feedback" type="button" class="qa-only w-full py-2.5 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/55 text-emerald-300 font-extrabold text-xs active:scale-95 transition">
           📝 이번 판 피드백 남기기 (FPS·빌드 자동 첨부)
         </button>
 
@@ -4881,7 +4891,7 @@
       if (game.mode !== 'playing') return;
       const pct = Math.min(100, (player.xp / Math.max(1, player.xpNeed)) * 100);
       document.getElementById('hud-xp-fill').style.width = `${pct.toFixed(1)}%`;
-      document.getElementById('hud-level-badge').textContent = `LV.${player.level} ${player.hero.name}`;
+      document.getElementById('hud-level-badge').textContent = window.innerWidth < 480 ? `LV.${player.level}` : `LV.${player.level} ${player.hero.name}`;
       document.getElementById('hud-xp-text').textContent = `${Math.floor(player.xp)} / ${player.xpNeed} XP`;
 
       const curXpScale = getTimeXpMultiplier() * computeStats().xpMult;
@@ -5636,9 +5646,12 @@
         revGroup.style.display = 'none';
       } else {
         badgeEl.className = 'inline-block px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-black mb-1';
+        const bossAlive = enemies.some(e => e.boss);
         badgeEl.textContent = '출근길 조난';
-        titleEl.textContent = '보스 웨이브에 쓰러졌어요';
-        subEl.textContent = '대기실 연구소에서 능력치를 올리거나 부활해 즉시 재도전해 보세요.';
+        titleEl.textContent = bossAlive ? '보스에게 쓰러졌어요' : '출근길 인파에 쓰러졌어요';
+        subEl.textContent = game.revived
+          ? '연구소에서 능력치를 올리고 다시 도전해 보세요.'
+          : '부활해서 이어 하거나, 연구소에서 능력치를 올리고 다시 도전해 보세요.';
         revGroup.style.display = game.revived ? 'none' : 'grid';
       }
 
