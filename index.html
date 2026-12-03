@@ -3109,7 +3109,6 @@
       const rescueMult = 1 + (player.rescueStacks || 0) * 0.035;
       const dmgMult = 1.02
         * h.dmg
-        * (isNormal ? 1.06 : 1.0)
         * rescueMult
         * (1 + (player.level - 1) * 0.019)
         * (1 + (u.atk || 0) * 0.10)
@@ -3131,7 +3130,7 @@
         * (1 + (rel.skey || 0) * 0.04)
         * (1 + (player.passives.boots || 0) * 0.09);
       const magnetR = 2.45 * h.magnet * (isNormal ? 1.12 : (isHard ? 1.04 : 1.0)) * (1 + (u.mag || 0) * 0.14) * (1 + (player.passives.magnet || 0) * 0.26);
-      const xpMult = h.xp * (1 + (player.passives.magnet || 0) * 0.10) * (isNormal ? 1.12 : (isHard ? 1.05 : 1.10));
+      const xpMult = h.xp * (1 + (player.passives.magnet || 0) * 0.10) * (isNormal ? 1.0 : (isHard ? 1.0 : 1.05)); // 밸런스 3차: 난이도별 경험치 보너스 축소
       // 1단계 노말은 기본 체력 재생 지원, 2단계 하드·3단계 지옥은 패시브/유물로만 재생!
       const regen = (isNormal ? 0.35 : 0.0) + (player.passives.ration || 0) * 0.52 + (rel.thermos || 0) * 0.26;
       const critChance = 0.05 + (momentumActive ? 0.06 : 0) + (u.crit || 0) * 0.03 + hotLv * 0.06 + (rel.spad || 0) * 0.04;
@@ -3145,7 +3144,7 @@
 
     function getTimeXpMultiplier() {
       const m = game.time / 60;
-      return 1 + m * 0.15 + Math.pow(m, 1.10) * 0.05;
+      return 1 + m * 0.10 + Math.pow(m, 1.10) * 0.04; // 밸런스 3차: 후반 경험치 가속 완화
     }
 
     function hasSynergy(synId) {
@@ -3180,7 +3179,7 @@
       player.hp = player.maxHp;
       player.level = 1;
       player.xp = 0;
-      player.xpNeed = 14;
+      player.xpNeed = 28; // 밸런스 3차: 첫 레벨업 늦춤 (14→28)
       player.idleCampTimer = 0;
       player.velX = 0;
       player.velZ = 0;
@@ -3326,10 +3325,10 @@
     // 밸런스 패치(12/3 2차): 실플레이 피드백 '적이 너무 쉽게 죽음' → 일반 적 체력 약 +30%, 보스 체력 +15%
     // Smoothly Paced 1-Minute Progression Table (scales cleanly with Normal 1.0x -> Hard 1.55x -> Hell 2.35x!)
     const MINUTE_WAVE_TIERS = [
-      { min: 0, label: '1단계 · 출근길 시작',      hp: 1.20, spd: 0.95, dmg: 0.95, rate: 3.10, fronts: 2, pool: [['office', 0.34], ['office_f', 0.28], ['student', 0.24], ['guard_old', 0.14]] },
-      { min: 1, label: '2단계 · 역세권 인파 쇄도', hp: 1.70, spd: 1.02, dmg: 1.14, rate: 4.30, fronts: 3, pool: [['office_f', 0.20], ['student', 0.22], ['bottle', 0.20], ['sprinter', 0.22], ['kickboard', 0.16]] },
-      { min: 2, label: '3단계 · 등산객·킥보드 기습', hp: 2.35, spd: 1.08, dmg: 1.32, rate: 5.50, fronts: 3, pool: [['ajumma', 0.20], ['bottle', 0.18], ['hiker', 0.24], ['kickboard', 0.26], ['lpg', 0.12]] },
-      { min: 3, label: '4단계 · 피크타임 폭주족',  hp: 3.20, spd: 1.13, dmg: 1.52, rate: 6.75, fronts: 4, pool: [['sprinter', 0.16], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28], ['shieldguard', 0.18]] },
+      { min: 0, label: '1단계 · 출근길 시작',      hp: 1.65, spd: 0.95, dmg: 0.95, rate: 3.70, fronts: 2, pool: [['office', 0.34], ['office_f', 0.28], ['student', 0.24], ['guard_old', 0.14]] },
+      { min: 1, label: '2단계 · 역세권 인파 쇄도', hp: 2.10, spd: 1.02, dmg: 1.14, rate: 4.30, fronts: 3, pool: [['office_f', 0.20], ['student', 0.22], ['bottle', 0.20], ['sprinter', 0.22], ['kickboard', 0.16]] },
+      { min: 2, label: '3단계 · 등산객·킥보드 기습', hp: 2.60, spd: 1.08, dmg: 1.32, rate: 5.50, fronts: 3, pool: [['ajumma', 0.20], ['bottle', 0.18], ['hiker', 0.24], ['kickboard', 0.26], ['lpg', 0.12]] },
+      { min: 3, label: '4단계 · 피크타임 폭주족',  hp: 3.35, spd: 1.13, dmg: 1.52, rate: 6.75, fronts: 4, pool: [['sprinter', 0.16], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28], ['shieldguard', 0.18]] },
       { min: 4, label: '5단계 · 방역·방패 포위망', hp: 4.30, spd: 1.18, dmg: 1.72, rate: 7.95, fronts: 4, pool: [['kickboard', 0.16], ['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.22], ['shieldguard', 0.22]] },
       { min: 5, label: '6단계 · 정전 도심 대혼란', hp: 5.60, spd: 1.22, dmg: 1.94, rate: 9.15, fronts: 4, pool: [['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.20], ['karaoke', 0.20], ['brute', 0.20]] },
       { min: 6, label: '7단계 · 마감세일 카트돌격', hp: 7.10, spd: 1.26, dmg: 2.05, rate: 10.35, fronts: 5, pool: [['karaoke', 0.18], ['cart', 0.34], ['shieldguard', 0.24], ['brute', 0.24]] },
@@ -4696,7 +4695,7 @@
           ? Math.max(6, Math.round(player.maxHp * (isNormalMode ? 0.10 : 0.08)))
           : (isNormalMode ? 3 : 0);
       if (lvHeal > 0) player.hp = Math.min(player.maxHp, player.hp + lvHeal);
-      player.xpNeed = Math.round(player.xpNeed * 1.195 + 9);
+      player.xpNeed = Math.round(player.xpNeed * 1.22 + 16); // 밸런스 3차: 레벨업 간격 확대
       SFX.levelUp();
       spawnShockRing(player.x, player.z, 0.6, 7.2, 0.38, 0x34d399);
       spawnParticles(player.x, player.z, 0xfde047, 14, 7.5);
