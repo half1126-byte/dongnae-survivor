@@ -476,6 +476,10 @@
     }
     /* 내부 테스트 전용 요소: ?qa=unlock 주소에서만 보임 */
     html:not(.qa-mode) .qa-only { display: none !important; }
+    /* 상단 안내 띠를 한 줄로: 미션이 있으면 미션만, 없으면 보스·이벤트 예고만 / 설명 줄·진행 막대 숨김 */
+    #hud-mission-pill:not(.hidden) ~ #event-banner { display: none !important; }
+    #event-banner-desc { display: none !important; }
+    #hud-mission-pill > div:last-child { display: none !important; }
   </style>
   <script>
     (function () {
