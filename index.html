@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>동네 서바이버 — 앱인토스(Apps in Toss) 공식 규격 에디션</title>
+  <title>한국에서 살아남기 — 앱인토스(Apps in Toss) 공식 규격 에디션</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -154,12 +154,21 @@
       padding-top: max(10px, env(safe-area-inset-top));
     }
     .ait-capsule-clearance {
-      padding-right: 88px;
+      padding-right: 88px !important;
     }
     @media (max-width: 480px) {
       .ait-capsule-clearance {
-        padding-right: 78px;
+        padding-right: 78px !important;
       }
+      /* 좁은 세로 화면: 토스 상단 버튼 자리를 비우도록 대기실 상단 바 압축 */
+      #lobby-modal header > div:first-child { display: none !important; }
+      #lobby-modal header { justify-content: flex-start !important; padding-left: 10px !important; }
+      #lobby-modal header > div:last-child { gap: 4px !important; }
+      #lobby-modal header > div:last-child > div:first-child { gap: 4px !important; padding-left: 8px !important; padding-right: 8px !important; }
+      #btn-energy-ad > span:last-child, #btn-quick-shop > span:last-child { display: none !important; }
+      /* 게임 중: 경험치 숫자는 숨기고 레벨만 표시 */
+      #hud-xp-text { display: none !important; }
+      .hud-kills-chip { display: none !important; }
     }
     .tds-surface {
       background: #191f28;
@@ -362,16 +371,59 @@
       border-top: 1px solid rgba(244, 114, 182, 0.65);
     }
 
-    /* === FIRST SCREEN (LOBBY STAGE & BOTTOM DOCK) === */
+    /* === FIRST SCREEN (PREMIUM LOBBY STAGE, HERO SPOTLIGHT & BOTTOM DOCK) === */
     .lobby-stage-vignette {
-      background: radial-gradient(circle at 50% 40%, rgba(6, 14, 30, 0.24) 0%, rgba(5, 11, 24, 0.74) 68%, rgba(2, 6, 16, 0.94) 100%);
+      background:
+        radial-gradient(ellipse 72% 48% at 50% 34%, rgba(14, 165, 233, 0.12) 0%, rgba(4, 9, 20, 0.44) 62%, rgba(2, 6, 15, 0.92) 100%),
+        linear-gradient(180deg, rgba(2, 6, 16, 0.84) 0%, rgba(4, 10, 22, 0.22) 28%, rgba(4, 10, 22, 0.46) 64%, rgba(2, 6, 16, 0.96) 100%);
+    }
+    .lobby-glass-card {
+      background: linear-gradient(165deg, rgba(13, 23, 44, 0.88) 0%, rgba(7, 13, 27, 0.94) 100%);
+      border: 1px solid rgba(103, 232, 249, 0.24);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .hero-holo-pad {
+      position: relative;
+      background: radial-gradient(circle at 50% 42%, rgba(34, 211, 238, 0.26) 0%, rgba(15, 23, 42, 0.92) 68%, rgba(4, 9, 20, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 0.28), inset 0 -10px 18px rgba(14, 165, 233, 0.24);
+    }
+    .hero-holo-pad::after {
+      content: '';
+      position: absolute;
+      bottom: 7px;
+      left: 18%;
+      right: 18%;
+      height: 7px;
+      border-radius: 9999px;
+      background: radial-gradient(closest-side, rgba(56, 189, 248, 0.75), transparent);
+      filter: blur(1px);
+    }
+    @keyframes ctaSheen {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      38%, 100% { transform: translateX(260%) skewX(-22deg); }
     }
     .lobby-cta-3d {
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 48%, #ea580c 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fef08a 0%, #fbbf24 42%, #ea580c 100%);
       color: #090d16;
-      border: 2px solid #fef08a;
-      box-shadow: 0 5px 0 #9a3412, 0 12px 28px rgba(245, 158, 11, 0.52), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 5px 0 #9a3412, 0 14px 32px rgba(245, 158, 11, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.72);
       transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .lobby-cta-3d::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 36%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: ctaSheen 3.6s ease-in-out infinite;
+      pointer-events: none;
     }
     .lobby-cta-3d:hover {
       filter: brightness(1.06);
@@ -380,6 +432,15 @@
     .lobby-cta-3d:active {
       transform: translateY(3px);
       box-shadow: 0 2px 0 #9a3412, 0 6px 16px rgba(245, 158, 11, 0.45);
+    }
+    .dash-btn-ready {
+      background: radial-gradient(circle at 50% 35%, rgba(34, 211, 238, 0.35) 0%, rgba(8, 18, 38, 0.92) 75%);
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .dash-btn-cd {
+      background: rgba(9, 14, 26, 0.82);
+      border: 1.5px solid rgba(148, 163, 184, 0.32);
     }
     @keyframes floatHeroIdle {
       0%, 100% { transform: translateY(0px); }
@@ -460,10 +521,11 @@
       <!-- Ultra-Compact Clock + Kills + Gold Pill -->
       <div class="bg-slate-950/72 backdrop-blur-sm border border-slate-700/60 rounded-full px-2.5 py-0.5 flex flex-col shrink-0">
         <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-black leading-none">
+          <span id="hud-diff-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[9px] font-black leading-none">⚔️노말</span>
           <span id="hud-timer" class="font-display text-xs sm:text-sm text-white">00:00</span>
           <span class="text-[9px] text-slate-400 hidden sm:inline">/08:00</span>
           <span class="text-emerald-300">❤️<span id="hud-hp">92/92</span></span>
-          <span class="text-rose-400">💀<span id="hud-kills">0</span></span>
+          <span class="hud-kills-chip text-rose-400">💀<span id="hud-kills">0</span></span>
           <span class="text-amber-300">🪙<span id="hud-gold">0</span></span>
         </div>
         <div class="w-full h-0.5 rounded-full bg-slate-800 overflow-hidden relative mt-0.5">
@@ -562,118 +624,157 @@
     </div>
   </div>
 
-  <!-- APPS IN TOSS (TDS) COMPLIANT LOBBY & ARCADE LAUNCH STAGE -->
+  <!-- TACTICAL EMERGENCY DASH BUTTON (Counterplay against Hardcore Boss Patterns & Pincer Waves!) -->
+  <div id="dash-hud-wrap" class="hidden fixed bottom-16 sm:bottom-5 right-3 sm:right-5 z-20 pointer-events-auto select-none">
+    <button id="btn-dash" type="button" aria-label="긴급 회피 스텝" class="dash-btn-ready w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl flex flex-col items-center justify-center gap-0.5 active:scale-90 transition relative overflow-hidden">
+      <div id="dash-cd-fill" class="absolute bottom-0 left-0 right-0 bg-cyan-400/20 pointer-events-none transition-all duration-75" style="height: 0%;"></div>
+      <span class="text-lg sm:text-xl leading-none relative z-10">⚡</span>
+      <span id="dash-label" class="text-[10px] font-black text-cyan-200 leading-none relative z-10">회피 스텝</span>
+      <span id="dash-sub" class="text-[8.5px] font-extrabold text-amber-300 leading-none relative z-10">SPACE</span>
+    </button>
+  </div>
+
+  <!-- APPS IN TOSS (TDS) COMPLIANT PREMIUM LOBBY & LAUNCH STAGE -->
   <section id="lobby-modal" class="fixed inset-0 z-30 flex flex-col justify-between pointer-events-auto lobby-stage-vignette overflow-hidden">
-    <!-- Top Floating Status & Resource Bar (Respects Apps in Toss Safe Area & Right Capsule) -->
-    <div class="w-full max-w-6xl mx-auto px-3 sm:px-5 pt-2 pb-1.5 ait-safe-top ait-capsule-clearance flex items-center justify-between gap-2 shrink-0 z-20">
-      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
-        <div class="qa-only inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 text-[10px] font-extrabold text-cyan-300 backdrop-blur-md">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="ait-env-badge">앱인토스 규격 v3.0</span>
+    <!-- Sleek Single-Row Top Header Bar (Zero Multi-Line Clutter, Respects Toss Right Capsule) -->
+    <header class="w-full max-w-6xl mx-auto px-3 sm:px-5 pt-2 pb-1 ait-safe-top ait-capsule-clearance flex items-center justify-between gap-2 shrink-0 z-20">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="ait-env-badge" class="hidden">앱인토스 규격 v3.0</span>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 border border-amber-400/35 text-[10px] sm:text-[11px] font-extrabold text-amber-200 backdrop-blur-md shadow min-w-0">
+          <span class="text-xs leading-none">🏆</span>
+          <span id="home-record-chip" class="truncate">최고 00:00 · 0킬</span>
         </div>
-        <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 border border-amber-400/30 text-[10px] font-extrabold text-amber-200 backdrop-blur-md">
-          <span id="home-record-chip">🏆 최고 00:00 · 처치 0</span>
-        </div>
-        <span id="vip-status-chip" class="hidden px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-black">👑 VIP 패스</span>
+        <span id="vip-status-chip" class="hidden px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-[10px] font-black shrink-0">👑 VIP</span>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
-        <div class="bg-slate-950/85 border border-emerald-400/40 rounded-full px-2.5 py-1 flex items-center gap-1 text-[11px] sm:text-xs font-black text-emerald-300 shadow" title="출근 스태미나">
-          <span>⚡</span><span id="lobby-energy">5/5</span>
-        </div>
-        <div class="bg-slate-950/85 border border-amber-400/40 rounded-full px-2.5 py-1 flex items-center gap-1 text-[11px] sm:text-xs font-black text-amber-300 shadow">
-          <span>🪙</span><span id="lobby-gold">0</span>
-        </div>
-        <button id="btn-quick-shop" type="button" class="bg-slate-950/85 border border-sky-400/45 hover:border-sky-300 rounded-full px-2.5 py-1 flex items-center gap-1 text-[11px] sm:text-xs font-black text-sky-300 active:scale-95 transition shadow">
-          <span>💎</span><span id="lobby-gems">10</span>
-          <span class="ml-0.5 px-1 rounded-full bg-[#3182f6] text-white text-[9px] font-black">+</span>
-        </button>
-        <button id="btn-leaderboard" type="button" class="bg-slate-950/80 border border-white/15 hover:border-cyan-400/50 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold text-[#f2f4f6] active:scale-95 transition">
-          🏆 랭킹
-        </button>
-        <button id="btn-lobby-bgm" type="button" class="bg-slate-950/80 border border-emerald-400/35 hover:border-emerald-300 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold text-emerald-300 active:scale-95 transition">
-          🎵 BGM ON
-        </button>
-        <button id="btn-lobby-feedback" type="button" class="qa-only px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold bg-emerald-950/85 border border-emerald-400/55 text-emerald-300 hover:bg-emerald-900/80 active:scale-95 transition">
-          📝 내부 피드백·링크
-        </button>
-      </div>
-    </div>
-
-    <!-- Center Dynamic Area: Either Clean First-Screen Hero Launch Stage (#tab-home) OR Sub-Tab Glass Drawer (#lobby-sub-drawer) -->
-    <div class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-5 py-1 flex flex-col justify-center overflow-y-auto no-scrollbar z-10">
-      <!-- DEFAULT FIRST SCREEN: CLEAN ARCADE HERO STAGE (#tab-home) -->
-      <div id="tab-home" class="w-full my-auto grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-center">
-        <!-- Left / Top: Game Emblem + Interactive Chamfered Neon Survivor Showcase -->
-        <div class="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-left gap-2">
-          <div class="w-full flex flex-col items-center lg:items-start">
-            <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] sm:text-[11px] font-black shadow">
-              <span>🚇 2호선 지옥철 돌발 웨이브</span>
-              <span>·</span>
-              <span class="text-amber-300">원터치 자동공격</span>
-            </div>
-            <h1 class="font-display text-3xl sm:text-5xl leading-none tracking-tight mt-1 flex flex-wrap items-baseline justify-center lg:justify-start gap-x-2">
-              <span class="arcade-gold-title">동네 서바이버</span>
-              <span class="arcade-cyan-sub text-xl sm:text-3xl">지옥철 웨이브</span>
-            </h1>
-            <div class="arcade-ribbon w-full max-w-lg py-1 px-3 mt-1 lobby-compact-hide">
-              <p class="text-[11px] sm:text-xs font-extrabold text-slate-100">한 손 드래그로 생활 무기를 초월 진화시켜 8분 웨이브를 돌파해요</p>
-            </div>
-          </div>
-
-          <!-- Interactive Survivor Stage Pedestal with Prev/Next Switcher -->
-          <div class="w-full max-w-md mx-auto lg:mx-0 flex items-center gap-1.5 sm:gap-2.5 mt-0.5">
-            <button id="btn-home-prev-hero" type="button" aria-label="이전 생존자" class="w-9 h-12 sm:w-10 sm:h-14 rounded-2xl bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/45 text-cyan-300 font-black text-base flex items-center justify-center active:scale-90 transition shadow-lg shrink-0">
-              ◀
-            </button>
-            <div id="home-hero-card" class="flex-1 min-w-0"></div>
-            <button id="btn-home-next-hero" type="button" aria-label="다음 생존자" class="w-9 h-12 sm:w-10 sm:h-14 rounded-2xl bg-slate-950/85 hover:bg-slate-900 border border-cyan-400/45 text-cyan-300 font-black text-base flex items-center justify-center active:scale-90 transition shadow-lg shrink-0">
-              ▶
-            </button>
-          </div>
-        </div>
-
-        <!-- Right / Bottom: Stage Difficulty Card + Quick Boosts + Giant 3D Launch CTA -->
-        <div class="lg:col-span-5 flex flex-col gap-2 sm:gap-2.5 w-full max-w-md mx-auto lg:max-w-none">
-          <!-- Stage / Difficulty Selection Box -->
-          <div class="rounded-2xl bg-slate-950/82 border border-cyan-400/30 p-2.5 sm:p-3.5 backdrop-blur-md shadow-2xl">
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-black text-cyan-300 flex items-center gap-1">⚔️ 출근길 웨이브 난이도</span>
-              <button type="button" data-tab="events" class="lobby-tab px-2.5 py-1 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-[10px] font-black text-amber-300 active:scale-95 transition whitespace-nowrap">
-                🚨 8분 보스·조합표
-              </button>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="btn-diff-casual" type="button" class="px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border border-white/10 bg-[#131c2e] text-[#94a3b8] hover:text-emerald-300 transition leading-tight text-center">
-                🌱 입문 출근길 (완화 · 골드 0.75배)
-              </button>
-              <button id="btn-diff-normal" type="button" class="px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border border-cyan-400 bg-cyan-500/20 text-cyan-200 transition leading-tight text-center">
-                🚇 표준 지옥철 (8분 생존)
-              </button>
-              <button id="btn-diff-hell" type="button" class="px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border border-white/10 bg-[#131c2e] text-[#94a3b8] hover:text-rose-300 transition leading-tight text-center">
-                💀 야근 불지옥 (적 2.2배 · 골드 1.4배)
-              </button>
-            </div>
-
-            <!-- Quick Supply & Free Gacha Shortcut Row -->
-            <div class="grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-white/10">
-              <button id="btn-home-gacha-jump" type="button" class="py-1.5 px-2.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900/80 border border-indigo-400/45 text-[11px] font-extrabold text-indigo-200 flex items-center justify-center gap-1 active:scale-95 transition">
-                <span>🎰 행운 유물 뽑기</span>
-                <span id="home-gacha-free-pill" class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-black">FREE</span>
-              </button>
-              <button id="btn-energy-ad" type="button" class="py-1.5 px-2.5 rounded-xl bg-emerald-950/75 hover:bg-emerald-900/75 border border-emerald-400/45 text-[11px] font-extrabold text-emerald-300 flex items-center justify-center active:scale-95 transition">
-                <span class="ad-badge">Ad</span>⚡ 출근력 +3 충전
-              </button>
-            </div>
-          </div>
-
-          <!-- Giant 3D Golden Arcade Start Button -->
-          <button id="btn-start-game" type="button" class="lobby-cta-3d w-full py-3 sm:py-3.5 px-6 rounded-2xl font-display text-lg sm:text-2xl flex items-center justify-center gap-2.5">
-            <span>출근길 생존 시작하기</span>
-            <span class="px-2.5 py-0.5 rounded-xl bg-slate-950/85 text-amber-300 text-xs sm:text-sm font-sans font-black border border-amber-300/40">⚡1</span>
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Unified Glass Currency Bar -->
+        <div class="bg-slate-950/88 border border-white/15 rounded-full px-2 py-0.5 flex items-center gap-2 sm:gap-2.5 backdrop-blur-md shadow-lg">
+          <button id="btn-energy-ad" type="button" title="출근 스태미나 충전" class="flex items-center gap-0.5 text-[11px] sm:text-xs font-black text-emerald-300 hover:text-emerald-200 active:scale-95 transition tabular-nums">
+            <span>⚡</span><span id="lobby-energy">5/5</span>
+            <span class="ml-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500/30 border border-emerald-400/60 text-[9px] text-emerald-200 inline-flex items-center justify-center">+</span>
           </button>
-          <div class="text-center text-[10px] sm:text-[11px] font-bold text-slate-300/90 drop-shadow lobby-compact-hide">
-            👆 터치 한 손 드래그 이동 · 조준과 사격, 보석 흡입은 100% 자동 작동해요
+          <span class="w-px h-3 bg-white/15"></span>
+          <div class="flex items-center gap-0.5 text-[11px] sm:text-xs font-black text-amber-300 tabular-nums">
+            <span>🪙</span><span id="lobby-gold">0</span>
+          </div>
+          <span class="w-px h-3 bg-white/15"></span>
+          <button id="btn-quick-shop" type="button" class="flex items-center gap-0.5 text-[11px] sm:text-xs font-black text-sky-300 hover:text-sky-200 active:scale-95 transition tabular-nums">
+            <span>💎</span><span id="lobby-gems">10</span>
+            <span class="ml-0.5 w-3.5 h-3.5 rounded-full bg-[#3182f6] text-[9px] text-white inline-flex items-center justify-center">+</span>
+          </button>
+        </div>
+
+        <!-- Crisp Icon Utility Pills -->
+        <button id="btn-leaderboard" type="button" aria-label="랭킹" class="w-8 h-7 sm:w-auto sm:px-2.5 rounded-full bg-slate-950/85 border border-white/15 hover:border-cyan-400/50 text-[11px] font-extrabold text-slate-100 flex items-center justify-center gap-1 active:scale-95 transition">
+          <span>🏆</span><span class="hidden md:inline">랭킹</span>
+        </button>
+        <button id="btn-lobby-bgm" type="button" aria-label="배경음악" class="px-2 sm:px-2.5 h-7 rounded-full bg-slate-950/85 border border-emerald-400/35 hover:border-emerald-300 text-[10px] sm:text-[11px] font-extrabold text-emerald-300 flex items-center justify-center active:scale-95 transition whitespace-nowrap">
+          🎵 ON
+        </button>
+        <button id="btn-lobby-feedback" type="button" aria-label="테스터 도구 및 피드백" class="qa-only px-2 sm:px-2.5 h-7 rounded-full bg-emerald-950/85 border border-emerald-400/50 hover:bg-emerald-900/80 text-[10px] sm:text-[11px] font-extrabold text-emerald-300 flex items-center justify-center gap-0.5 active:scale-95 transition whitespace-nowrap">
+          <span>🛠️</span><span class="hidden sm:inline">QA·공유</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Dynamic Area: Balanced First-Screen Launch Stage (#tab-home) OR Sub-Tab Glass Drawer (#lobby-sub-drawer) -->
+    <div class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-3 sm:px-5 py-1 flex flex-col justify-center overflow-y-auto no-scrollbar z-10">
+      <!-- DEFAULT FIRST SCREEN: PREMIUM HERO SPOTLIGHT & TACTICAL LAUNCH DECK (#tab-home) -->
+      <div id="tab-home" class="w-full my-auto flex flex-col gap-2 sm:gap-3">
+        <!-- Hero Emblem Banner -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-1 text-center md:text-left px-0.5">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-emerald-400/50 text-[10px] sm:text-[11px] font-black text-emerald-300 shadow">
+              <span class="w-2 h-2 rounded-full bg-[#00d26a] animate-pulse"></span>
+              <span>서울 2호선 지옥철 웨이브</span>
+              <span class="text-slate-500">|</span>
+              <span class="text-emerald-300">노말 ➔ 하드 ➔ 지옥 단계별 서바이벌</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl leading-none tracking-tight mt-1 flex flex-wrap items-baseline justify-center md:justify-start gap-x-2.5">
+              <span class="arcade-gold-title">한국에서 살아남기</span>
+              <span class="arcade-cyan-sub text-lg sm:text-2xl">지옥철 웨이브</span>
+            </h1>
+          </div>
+          <p class="text-[11px] sm:text-xs font-bold text-slate-300/95 lobby-compact-hide md:pb-1">
+            생활 무기를 <span class="text-amber-300 font-extrabold">초월 진화</span>시키고 <span class="text-cyan-300 font-extrabold">⚡회피 스텝</span>으로 8분 보스 군단을 격파하세요
+          </p>
+        </div>
+
+        <!-- Two-Column Tactical Launch Deck -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3.5 items-stretch">
+          <!-- Left (7 cols): Interactive Survivor Spotlight Card + 6-Hero Instant Selector Strip -->
+          <div class="md:col-span-7 flex flex-col justify-between gap-1.5">
+            <div id="home-hero-card" class="flex-1 min-w-0"></div>
+
+            <!-- 6-Survivor Quick-Pick Portrait Bar with Prev/Next -->
+            <div class="flex items-center gap-1.5 bg-slate-950/82 border border-white/10 rounded-2xl p-1 sm:p-1.5 backdrop-blur-md">
+              <button id="btn-home-prev-hero" type="button" aria-label="이전 생존자" class="w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/35 text-cyan-300 font-black text-xs flex items-center justify-center active:scale-90 transition shrink-0">
+                ◀
+              </button>
+              <div id="home-hero-strip" class="flex-1 grid grid-cols-6 gap-1 min-w-0"></div>
+              <button id="btn-home-next-hero" type="button" aria-label="다음 생존자" class="w-8 h-9 sm:w-9 sm:h-10 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/35 text-cyan-300 font-black text-xs flex items-center justify-center active:scale-90 transition shrink-0">
+                ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- Right (5 cols): Difficulty Mode Selector + Quick Prep + Signature 3D Launch CTA -->
+          <div class="md:col-span-5 flex flex-col justify-between gap-2">
+            <div class="lobby-glass-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-black text-white flex items-center gap-1.5">
+                  <span class="text-amber-400">⚔️</span> 작전 난이도 선택
+                </span>
+                <span class="text-[10px] font-extrabold text-cyan-300">목표 · 08:00 사령관 토벌</span>
+              </div>
+
+              <!-- 3-Stage Progressive Difficulty Cards (1단계 노말 ➔ 2단계 하드 ➔ 3단계 지옥) -->
+              <div class="grid grid-cols-3 gap-2">
+                <button id="btn-diff-normal" type="button" class="p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5">
+                  <span id="badge-step-normal" class="text-[8.5px] font-extrabold px-1.5 py-0.2 rounded-full bg-emerald-400/20 text-emerald-300 leading-tight">1단계 · 기본</span>
+                  <span class="text-xs sm:text-sm font-black leading-tight mt-0.5">⚔️ 노말</span>
+                  <span class="text-[9.5px] font-bold opacity-90">체력재생 · 🪙x1.0</span>
+                </button>
+                <button id="btn-diff-hard" type="button" class="p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5">
+                  <span id="badge-step-hard" class="text-[8.5px] font-extrabold px-1.5 py-0.2 rounded-full bg-amber-400/20 text-amber-300 leading-tight">2단계 · 숙련</span>
+                  <span class="text-xs sm:text-sm font-black leading-tight mt-0.5">🔥 하드</span>
+                  <span class="text-[9.5px] font-bold opacity-90">협공기습 · 🪙x1.45</span>
+                </button>
+                <button id="btn-diff-hell" type="button" class="p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5">
+                  <span id="badge-step-hell" class="text-[8.5px] font-extrabold px-1.5 py-0.2 rounded-full bg-rose-400/20 text-rose-300 leading-tight">3단계 · 극한</span>
+                  <span class="text-xs sm:text-sm font-black leading-tight mt-0.5">💀 지옥</span>
+                  <span class="text-[9.5px] font-bold opacity-90">회복제한 · 🪙x2.0</span>
+                </button>
+              </div>
+
+              <!-- Dynamic Difficulty Tactical Briefing -->
+              <div id="diff-briefing-bar" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/55 border border-emerald-400/30 text-[10px] sm:text-[11px] font-bold text-emerald-100 leading-snug">
+                ⚔️ [1단계 노말] 표준 밸런스! 자동 체력재생·보스 회복템이 지원되어 무기 진화 빌드를 익히기 좋아요.
+              </div>
+
+              <!-- Quick Prep Shortcuts (Relic Gacha + Boss/Evo Recipe Guide) -->
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button id="btn-home-gacha-jump" type="button" class="py-1.5 px-2.5 rounded-xl bg-indigo-950/75 hover:bg-indigo-900/80 border border-indigo-400/40 text-[11px] font-extrabold text-indigo-200 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                  <span>🎰 유물 뽑기</span>
+                  <span id="home-gacha-free-pill" class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-black">FREE</span>
+                </button>
+                <button type="button" data-tab="events" class="lobby-tab py-1.5 px-2.5 rounded-xl bg-amber-950/55 hover:bg-amber-900/65 border border-amber-400/40 text-[11px] font-extrabold text-amber-200 flex items-center justify-center gap-1 active:scale-95 transition">
+                  <span>📖 진화·보스 도감</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Giant 3D Golden Arcade Start Button -->
+            <div class="flex flex-col gap-1">
+              <button id="btn-start-game" type="button" class="lobby-cta-3d w-full py-3 sm:py-3.5 px-5 rounded-2xl font-display text-lg sm:text-2xl flex items-center justify-center gap-2.5">
+                <span>지옥철 생존 출격하기</span>
+                <span class="px-2.5 py-0.5 rounded-xl bg-slate-950/90 text-amber-300 text-xs sm:text-sm font-sans font-black border border-amber-300/40">⚡1</span>
+              </button>
+              <div class="text-center text-[10px] sm:text-[11px] font-bold text-slate-300/90 drop-shadow lobby-compact-hide">
+                👆 화면 어디든 드래그 이동 · 자동 조준·사격 · 우측 하단 <span class="text-cyan-300 font-extrabold">⚡회피</span>(Space)
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -766,27 +867,28 @@
       </div>
     </div>
 
-    <!-- Bottom Mobile-Game Navigation Dock -->
+    <!-- Bottom Mobile-Game Navigation Dock (Clean 2~3 Syllable Labels — Zero Truncation!) -->
     <nav class="w-full max-w-4xl mx-auto px-2 sm:px-5 pb-2 pt-1 shrink-0 z-20" style="padding-bottom: max(8px, env(safe-area-inset-bottom));">
-      <div class="grid grid-cols-6 gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-950/90 border border-cyan-400/30 shadow-2xl backdrop-blur-xl">
-        <button type="button" data-tab="home" class="lobby-tab dock-nav-btn is-active py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-300">
-          <span class="text-sm sm:text-base leading-none">🏠</span> <span class="truncate">출격 홈</span>
+      <div class="grid grid-cols-6 gap-1 sm:gap-1.5 p-1 rounded-2xl bg-slate-950/92 border border-cyan-400/30 shadow-2xl backdrop-blur-xl">
+        <button type="button" data-tab="home" class="lobby-tab dock-nav-btn is-active py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-200">
+          <span class="text-sm sm:text-base leading-none">🏠</span> <span>출격</span>
         </button>
         <button type="button" data-tab="heroes" class="lobby-tab dock-nav-btn py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-400 hover:text-white">
-          <span class="text-sm sm:text-base leading-none">👕</span> <span class="truncate">생존자 영입</span>
+          <span class="text-sm sm:text-base leading-none">👕</span> <span>생존자</span>
         </button>
         <button type="button" data-tab="upgrades" class="lobby-tab dock-nav-btn py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-400 hover:text-white relative">
-          <span class="text-sm sm:text-base leading-none">🔬</span> <span class="truncate">능력치·유물 연구</span>
+          <span class="text-sm sm:text-base leading-none">🔬</span> <span>연구소</span>
+          <span id="upgrade-red-dot" class="hidden absolute top-1 right-1.5 w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
         <button type="button" data-tab="armory" class="lobby-tab dock-nav-btn py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-400 hover:text-white">
-          <span class="text-sm sm:text-base leading-none">🔓</span> <span class="truncate">무기고 (<span id="armory-count">3/14</span>)</span>
+          <span class="text-sm sm:text-base leading-none">⚔️</span> <span class="whitespace-nowrap">무기 <span id="armory-count" class="text-[9px] text-cyan-300">3/14</span></span>
         </button>
         <button type="button" data-tab="missions" class="lobby-tab dock-nav-btn py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-400 hover:text-white relative">
-          <span class="text-sm sm:text-base leading-none">🎯</span> <span class="truncate">미션 보상</span>
+          <span class="text-sm sm:text-base leading-none">🎯</span> <span>미션</span>
           <span id="mission-red-dot" class="hidden absolute top-1 right-1.5 px-1.5 py-0.2 rounded-full bg-[#f04452] text-white text-[8px] font-black">!</span>
         </button>
         <button type="button" data-tab="shop" class="lobby-tab dock-nav-btn py-1.5 sm:py-2 px-1 rounded-xl border border-transparent flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-[10px] sm:text-xs font-extrabold text-slate-400 hover:text-white">
-          <span class="text-sm sm:text-base leading-none">💎</span> <span class="truncate">토스 상점</span>
+          <span class="text-sm sm:text-base leading-none">💎</span> <span>상점</span>
         </button>
       </div>
     </nav>
@@ -994,14 +1096,14 @@
         <!-- TAB 3: SHARE LINK GENERATOR -->
         <div id="fbtab-share" class="hidden space-y-3">
           <div class="p-3 rounded-2xl bg-[#10141c] border border-sky-400/30 text-xs text-[#d1d6db] space-y-1">
-            <div class="font-extrabold text-sky-300">🐙 GitHub Pages 무료 고정 링크 배포 지원</div>
-            <p class="text-[11px] text-[#b0b8c1] leading-relaxed">이 저장소를 GitHub에 올리고 <strong>Settings → Pages</strong>만 켜면 <code>https://아이디.github.io/저장소명/?qa=unlock</code> 고정 링크가 생성되며, GitHub에서 열면 아래 주소칸에 배포 URL이 자동 입력돼요.</p>
+            <div class="font-extrabold text-sky-300">⚡ 설치 없이 10초 만에 사내 공유 링크 만드는 법</div>
+            <p class="text-[11px] text-[#b0b8c1] leading-relaxed">함께 제공된 <strong>dongnae-survivor-web-test.zip</strong> 파일을 <strong>Netlify Drop (app.netlify.com/drop)</strong> 또는 <strong>Cloudflare Drop (cloudflare.com/drop)</strong> 화면에 마우스로 끌어다 놓으면 5초 만에 모바일·카톡·PC 어디서든 열리는 <code>https://...</code> 링크가 발급돼요.</p>
           </div>
 
           <div class="space-y-2">
             <div>
               <label for="cfg-base-url" class="block text-[11px] font-extrabold text-[#b0b8c1] mb-1">1. 배포된 게임 링크 주소</label>
-              <input id="cfg-base-url" type="url" placeholder="https://your-id.github.io/dongnae-survivor/" class="w-full px-3 py-2 rounded-xl bg-[#10141c] border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-sky-400" />
+              <input id="cfg-base-url" type="url" placeholder="https://half1126-byte.github.io/dongnae-survivor/" class="w-full px-3 py-2 rounded-xl bg-[#10141c] border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-sky-400" />
             </div>
             <div>
               <label for="cfg-webhook-url" class="block text-[11px] font-extrabold text-[#b0b8c1] mb-1">2. 피드백 자동 수신 웹훅 URL (선택 · Slack / Discord / Google Apps Script)</label>
@@ -1019,7 +1121,7 @@
 
           <div class="p-2.5 rounded-xl bg-[#10141c] border border-white/10">
             <div class="text-[10px] font-bold text-[#8b95a1] mb-1">생성된 테스터 전용 공유 URL</div>
-            <div id="cfg-generated-link" class="text-[11px] font-mono text-emerald-300 break-all select-all">https://your-game.netlify.app/?qa=unlock</div>
+            <div id="cfg-generated-link" class="text-[11px] font-mono text-emerald-300 break-all select-all">https://half1126-byte.github.io/dongnae-survivor/?qa=unlock</div>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
@@ -1110,74 +1212,80 @@
       {
         id: 'alba',
         name: '편의점 야간알바',
+        role: '성장 밸런스형',
         cell: [0, 0],
         runCell: [1, 0],
         startWeapon: 'potlid',
         cost: 0,
         gemCost: 0,
         adShardsNeeded: 0,
-        perk: '경험치 획득 +12% · 보석 자석 +8% · 기본 생존자',
-        stats: { hp: 88, speed: 6.55, dmg: 0.95, cd: 1.00, xp: 1.12, magnet: 1.08, armor: 0 }
+        perk: '경험치 획득 +12% · 보석 자석 +12% · 빠른 진화 특화',
+        stats: { hp: 108, speed: 6.68, dmg: 1.04, cd: 0.98, xp: 1.12, magnet: 1.12, armor: 1 }
       },
       {
         id: 'athlete',
         name: '동네 체대생',
+        role: '근접 돌파형',
         cell: [2, 0],
         runCell: [3, 0],
         startWeapon: 'bat',
         cost: 180,
         gemCost: 60,
         adShardsNeeded: 4,
-        perk: '이동속도 +8% · 최대체력 +20 · 근접 홈런 특화',
-        stats: { hp: 108, speed: 7.05, dmg: 1.04, cd: 0.97, xp: 1.04, magnet: 1.05, armor: 1 }
+        perk: '이동속도 +8% · 근접 충격파 넉백 · 홈런 돌파형',
+        stats: { hp: 122, speed: 7.12, dmg: 1.10, cd: 0.95, xp: 1.04, magnet: 1.08, armor: 2 }
       },
       {
         id: 'rider',
         name: '전설의 배달왕',
+        role: '초고속 카이팅형',
         cell: [0, 1],
         runCell: [1, 1],
         startWeapon: 'drone',
         cost: 380,
         gemCost: 110,
         adShardsNeeded: 6,
-        perk: '유도 배달드론 해금·시작 · 이동속도 +12%',
-        stats: { hp: 98, speed: 7.30, dmg: 1.07, cd: 0.94, xp: 1.06, magnet: 1.10, armor: 0 }
+        perk: '유도 배달드론 시작 · 최고 이동속도 카이팅 특화',
+        stats: { hp: 114, speed: 7.38, dmg: 1.12, cd: 0.92, xp: 1.06, magnet: 1.14, armor: 1 }
       },
       {
         id: 'manager',
         name: '여의도 김대리',
+        role: '쿨타임 연사형',
         cell: [2, 1],
         runCell: [3, 1],
         startWeapon: 'parasol',
         cost: 650,
         gemCost: 160,
         adShardsNeeded: 8,
-        perk: '파라솔 창 해금·시작 · 모든 쿨타임 -12%',
-        stats: { hp: 106, speed: 6.75, dmg: 1.10, cd: 0.88, xp: 1.10, magnet: 1.08, armor: 1 }
+        perk: '파라솔 창 시작 · 모든 무기 쿨타임 -13% 연사',
+        stats: { hp: 118, speed: 6.86, dmg: 1.15, cd: 0.87, xp: 1.08, magnet: 1.12, armor: 2 }
       },
       {
         id: 'reserve',
         name: '특급 예비군',
+        role: '화력 화망형',
         cell: [0, 2],
         runCell: [1, 2],
         startWeapon: 'nailgun',
         cost: 980,
         gemCost: 220,
         adShardsNeeded: 10,
-        perk: '타카건 해금·시작 · 모든 무기 피해 +20%',
-        stats: { hp: 120, speed: 6.70, dmg: 1.20, cd: 0.93, xp: 1.06, magnet: 1.06, armor: 2 }
+        perk: '에어 타카건 시작 · 모든 무기 피해량 +22% 증폭',
+        stats: { hp: 132, speed: 6.82, dmg: 1.22, cd: 0.92, xp: 1.05, magnet: 1.10, armor: 3 }
       },
       {
         id: 'firefighter',
         name: '119 구조대장',
+        role: '중장갑 결전형',
         cell: [2, 2],
         runCell: [3, 2],
         startWeapon: 'firework',
         cost: 1450,
         gemCost: 300,
         adShardsNeeded: 12,
-        perk: '불꽃 폭죽포 해금·시작 · 방어력 +3 · 중장갑 체력',
-        stats: { hp: 138, speed: 6.65, dmg: 1.22, cd: 0.91, xp: 1.08, magnet: 1.10, armor: 3 }
+        perk: '불꽃 폭죽포 시작 · 방어력 +4 · 중장갑 생존왕',
+        stats: { hp: 146, speed: 6.76, dmg: 1.25, cd: 0.90, xp: 1.06, magnet: 1.14, armor: 4 }
       }
     ];
 
@@ -1693,6 +1801,7 @@
       starterPackBought: false,
       selectedHero: 'alba',
       difficulty: 'normal',
+      stageClears: { normal: 0, hard: 0, hell: 0 },
       unlockedHeroes: ['alba'],
       heroAdShards: {},
       unlockedWeapons: ['potlid', 'bat', 'molotov'],
@@ -1725,15 +1834,18 @@
             upgrades: { ...saveData.upgrades, ...(parsed.upgrades || {}) },
             relics: { ...saveData.relics, ...(parsed.relics || {}) },
             heroAdShards: { ...saveData.heroAdShards, ...(parsed.heroAdShards || {}) },
+            stageClears: { ...saveData.stageClears, ...(parsed.stageClears || {}) },
             stats: { ...saveData.stats, ...(parsed.stats || {}) }
           };
           ['potlid', 'bat', 'molotov'].forEach(wid => {
             if (!saveData.unlockedWeapons.includes(wid)) saveData.unlockedWeapons.push(wid);
           });
-          if (!['casual', 'normal', 'hell'].includes(saveData.difficulty)) saveData.difficulty = 'normal';
-          if (!parsed.questV5Migrated) {
+          if (saveData.difficulty === 'casual') saveData.difficulty = 'normal';
+          if (saveData.difficulty === 'nightmare') saveData.difficulty = 'hell';
+          if (!['normal', 'hard', 'hell'].includes(saveData.difficulty)) saveData.difficulty = 'normal';
+          if (!parsed.diff3TierV6Migrated) {
             saveData.difficulty = 'normal';
-            saveData.questV5Migrated = true;
+            saveData.diff3TierV6Migrated = true;
           }
         }
       }
@@ -2322,7 +2434,7 @@
     };
 
     function updateBgmButtons() {
-      const label = BGM.enabled ? '🎵 BGM ON' : '🎵 BGM OFF';
+      const label = BGM.enabled ? '🎵 ON' : '🔇 OFF';
       const hudBtn = document.getElementById('btn-bgm');
       const lobBtn = document.getElementById('btn-lobby-bgm');
       if (hudBtn) {
@@ -2810,6 +2922,12 @@
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       input.keys[e.code] = true;
+      if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) {
+        if (game.mode === 'playing' && !game.paused) {
+          e.preventDefault();
+          triggerEmergencyDash();
+        }
+      }
     });
     window.addEventListener('keyup', (e) => { input.keys[e.code] = false; });
 
@@ -2984,21 +3102,22 @@
       const vestLv = player.passives.vest || 0;
       const tmLv = player.passives.tmoney || 0;
 
-      const isCasual = saveData.difficulty === 'casual';
+      const isNormal = saveData.difficulty === 'normal';
+      const isHard = saveData.difficulty === 'hard';
       const isHell = saveData.difficulty === 'hell';
       const momentumActive = (player.momentum || 0) >= 0.65;
-      const rescueMult = 1 + (player.rescueStacks || 0) * 0.04;
-      const dmgMult = 0.80
+      const rescueMult = 1 + (player.rescueStacks || 0) * 0.035;
+      const dmgMult = 1.02
         * h.dmg
-        * (isCasual ? 1.12 : 1.0)
+        * (isNormal ? 1.06 : 1.0)
         * rescueMult
-        * (1 + (player.level - 1) * 0.020)
+        * (1 + (player.level - 1) * 0.019)
         * (1 + (u.atk || 0) * 0.10)
         * (1 + (rel.card || 0) * 0.10)
         * (1 + (player.passives.toolbox || 0) * 0.12)
         * (1 + hotLv * 0.08);
       const bossDmgMult = (1 + ginLv * 0.16) * (1 + (rel.tonic || 0) * 0.12);
-      const areaMult = (isCasual ? 1.06 : 1.0) * (1 + (player.passives.tape || 0) * 0.14 + (player.passives.gas || 0) * 0.07);
+      const areaMult = (isNormal ? 1.05 : 1.0) * (1 + (player.passives.tape || 0) * 0.14 + (player.passives.gas || 0) * 0.07);
       const cdMult = h.cd
         * (momentumActive ? 0.90 : 1.0)
         * ((game.overdriveTimer || 0) > 0 ? 0.78 : 1.0)
@@ -3011,20 +3130,22 @@
         * (1 + (u.spd || 0) * 0.04)
         * (1 + (rel.skey || 0) * 0.04)
         * (1 + (player.passives.boots || 0) * 0.09);
-      const magnetR = 2.15 * h.magnet * (isCasual ? 1.18 : 1.0) * (1 + (u.mag || 0) * 0.15) * (1 + (player.passives.magnet || 0) * 0.28);
-      const xpMult = h.xp * (1 + (player.passives.magnet || 0) * 0.10) * (isHell ? 1.15 : (isCasual ? 1.12 : 1.0));
-      const regen = (isCasual ? 0.45 : 0.0) + (player.passives.ration || 0) * 0.55 + (rel.thermos || 0) * 0.30;
+      const magnetR = 2.45 * h.magnet * (isNormal ? 1.12 : (isHard ? 1.04 : 1.0)) * (1 + (u.mag || 0) * 0.14) * (1 + (player.passives.magnet || 0) * 0.26);
+      const xpMult = h.xp * (1 + (player.passives.magnet || 0) * 0.10) * (isNormal ? 1.12 : (isHard ? 1.05 : 1.10));
+      // 1단계 노말은 기본 체력 재생 지원, 2단계 하드·3단계 지옥은 패시브/유물로만 재생!
+      const regen = (isNormal ? 0.35 : 0.0) + (player.passives.ration || 0) * 0.52 + (rel.thermos || 0) * 0.26;
       const critChance = 0.05 + (momentumActive ? 0.06 : 0) + (u.crit || 0) * 0.03 + hotLv * 0.06 + (rel.spad || 0) * 0.04;
-      const critDmg = 1.65 + ginLv * 0.20;
-      const armor = h.armor + (isCasual ? 1.5 : 0) + (u.def || 0) * 1.5 + vestLv * 2.5 + (rel.spad || 0) * 1.5;
+      const critDmg = 1.62 + ginLv * 0.18;
+      const armor = h.armor + (isNormal ? 1.0 : 0) + (u.def || 0) * 1.3 + vestLv * 2.0 + (rel.spad || 0) * 1.2;
       const bonusProj = tmLv >= 5 ? 3 : (tmLv >= 3 ? 2 : (tmLv >= 1 ? 1 : 0));
       const thorns = vestLv * 24;
-      return { dmgMult, bossDmgMult, areaMult, cdMult, spd, magnetR, xpMult, regen, critChance, critDmg, armor, bonusProj, thorns };
+      const dashMaxCd = Math.max(4.3, 6.4 * Math.pow(0.95, player.passives.boots || 0));
+      return { dmgMult, bossDmgMult, areaMult, cdMult, spd, magnetR, xpMult, regen, critChance, critDmg, armor, bonusProj, thorns, dashMaxCd };
     }
 
     function getTimeXpMultiplier() {
       const m = game.time / 60;
-      return 1 + m * 0.22 + Math.pow(m, 1.15) * 0.08;
+      return 1 + m * 0.15 + Math.pow(m, 1.10) * 0.05;
     }
 
     function hasSynergy(synId) {
@@ -3055,19 +3176,24 @@
       player.facingLeft = false;
       player.aimAngle = 0;
       player.walkPhase = 0;
-      player.maxHp = hero.stats.hp + (saveData.difficulty === 'casual' ? 24 : 0) + (saveData.upgrades.hp || 0) * 20 + ((saveData.relics && saveData.relics.thermos) || 0) * 18;
+      player.maxHp = hero.stats.hp + (saveData.difficulty === 'normal' ? 14 : (saveData.difficulty === 'hard' ? 4 : 0)) + (saveData.upgrades.hp || 0) * 18 + ((saveData.relics && saveData.relics.thermos) || 0) * 15;
       player.hp = player.maxHp;
       player.level = 1;
       player.xp = 0;
-      player.xpNeed = 10;
+      player.xpNeed = 14;
+      player.idleCampTimer = 0;
+      player.velX = 0;
+      player.velZ = 0;
       player.invuln = 0;
+      player.dashCd = 0;
+      player.dashBurstTimer = 0;
+      player.dashIframe = 0;
+      player.dashDirX = 1;
+      player.dashDirZ = 0;
+      player._batHealAt = 0;
       player.flash = 0;
       player.momentum = 0;
       player.rescueStacks = 0;
-      player.campAnchorX = 0;
-      player.campAnchorZ = 0;
-      player.campTimer = 0;
-      player.campStrikeCd = 0;
       player.weapons = {};
       player.passives = {};
 
@@ -3107,10 +3233,11 @@
       game.minuteTier = 0;
       game.approachSector = Math.random() * Math.PI * 2;
       game.sectorShiftTimer = 9.0;
-      game.waveBannerTimer = 3.2;
-      game.waveBannerText = '1단계 (00:00) · 외곽 도로에서 소수 감염체 접근';
-      game.wavePatternTimer = 34.0;
+      game.waveBannerTimer = 3.5;
+      game.waveBannerText = '1단계 (00:00) · 양방향 도로에서 출근길 감염체 접근!';
+      game.wavePatternTimer = 22.0;
       game.wavePatternIdx = 0;
+      game.midAmbushIdx = 0;
       game.killStreak = 0;
       game.killStreakTimer = 0;
       game.screenRimLife = 0;
@@ -3118,7 +3245,7 @@
       game.activeEvent = null;
       game.bossArena = null;
       game.fieldMission = null;
-      game.nextMissionTime = 26.0;
+      game.nextMissionTime = 24.0;
       game.questCursor = Math.floor(Math.random() * 5);
       game.speedBoostTimer = 0;
       game.overdriveTimer = 0;
@@ -3133,26 +3260,30 @@
       if (arenaGroundMat) arenaGroundMat.color.setHex(0xffffff);
       updateInfiniteChunks(0, 0);
 
-      for (let i = 0; i < 4; i++) spawnBreakableProp();
+      for (let i = 0; i < 3; i++) spawnBreakableProp();
       if (isDemo) {
-        for (let i = 0; i < 12; i++) {
-          const ang = (i / 12) * Math.PI * 2;
-          const pt = getFarSpawnPos(ang, 0.25, 0);
-          spawnEnemy(i % 3 === 0 ? 'student' : 'office', pt.x, pt.z);
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2;
+          const pt = getFarSpawnPos(ang, 0.25, -2.5);
+          spawnEnemy(i % 3 === 0 ? 'student' : (i % 4 === 0 ? 'scooter' : 'office'), pt.x, pt.z);
         }
       } else {
-        // Zero start encirclement! Only 4 distant scouts walk in from a single far road direction.
-        for (let i = 0; i < 4; i++) {
-          const pt = getFarSpawnPos(game.approachSector + (i - 1.5) * 0.16, 0.08, 2.5 + i * 1.4);
-          spawnEnemy(i % 2 === 0 ? 'office' : 'student', pt.x, pt.z);
+        // Brisk two-lane opening pressure so action starts within 3 seconds!
+        for (let i = 0; i < 7; i++) {
+          const laneOffset = (i % 2 === 0 ? 0 : Math.PI * 0.72);
+          const pt = getFarSpawnPos(game.approachSector + laneOffset + (i - 3) * 0.11, 0.08, 0.8 + (i % 3) * 1.1);
+          spawnEnemy(i % 3 === 0 ? 'student' : (i % 2 === 0 ? 'office' : 'office_f'), pt.x, pt.z);
         }
       }
 
       document.getElementById('event-banner').classList.add('hidden');
       document.getElementById('hud-mission-pill').classList.add('hidden');
       document.getElementById('boss-bar-wrap').classList.add('hidden');
-      if (!isDemo) {
+      if (isDemo) {
+        document.getElementById('dash-hud-wrap').classList.add('hidden');
+      } else {
         document.getElementById('hud-root').classList.remove('hidden');
+        document.getElementById('dash-hud-wrap').classList.remove('hidden');
         document.getElementById('lobby-modal').classList.add('hidden');
         document.getElementById('gameover-modal').classList.add('hidden');
         refreshHUD();
@@ -3168,41 +3299,53 @@
       student:     { sheet: 'enemies', cell: [1, 0], name: '지옥철 학생',        hp: 27,   spd: 4.38, dmg: 10, scale: [2.15, 2.48], r: 0.58, xp: 4 },
       guard_old:   { sheet: 'enemies', cell: [3, 3], name: '단지 경비원',        hp: 46,   spd: 3.60, dmg: 12, scale: [2.25, 2.58], r: 0.62, xp: 5 },
       bottle:      { sheet: 'enemies', cell: [2, 0], name: '아아 투척 알바생',   hp: 52,   spd: 3.55, dmg: 13, scale: [2.28, 2.62], r: 0.62, xp: 6 },
-      sprinter:    { sheet: 'enemies', cell: [3, 0], name: '한강 러닝 스프린터', hp: 58,   spd: 5.20, dmg: 14, scale: [2.28, 2.60], r: 0.62, xp: 6 },
+      sprinter:    { sheet: 'enemies', cell: [3, 0], name: '한강 러닝 스프린터', hp: 52,   spd: 4.65, dmg: 12, scale: [2.28, 2.60], r: 0.62, xp: 6 },
       ajumma:      { sheet: 'enemies', cell: [2, 3], name: '선캡 마트 아주머니', hp: 70,   spd: 4.25, dmg: 14, scale: [2.32, 2.64], r: 0.64, xp: 7 },
       hiker:       { sheet: 'enemies', cell: [0, 1], name: '산악회 등산스틱병',  hp: 76,   spd: 4.55, dmg: 15, scale: [2.38, 2.70], r: 0.66, xp: 7 },
       lpg:         { sheet: 'enemies', cell: [1, 1], name: 'LPG 가스통 자폭병',  hp: 72,   spd: 4.15, dmg: 17, scale: [2.40, 2.74], r: 0.68, xp: 8 },
-      kickboard:   { sheet: 'enemies', cell: [2, 1], name: '전동 킥보드 고라니', hp: 88,   spd: 6.45, dmg: 16, scale: [2.52, 2.82], r: 0.72, xp: 9 },
+      kickboard:   { sheet: 'enemies', cell: [2, 1], name: '전동 킥보드 고라니', hp: 78,   spd: 5.45, dmg: 13, scale: [2.52, 2.82], r: 0.72, xp: 9 },
       hazmat:      { sheet: 'enemies', cell: [3, 1], name: '방역복 독성 연구원', hp: 118,  spd: 3.55, dmg: 16, scale: [2.42, 2.76], r: 0.68, xp: 10 },
-      scooter:     { sheet: 'enemies', cell: [0, 2], name: '폭주 배달 스쿠터',   hp: 132,  spd: 6.35, dmg: 17, scale: [2.75, 2.94], r: 0.82, xp: 12 },
+      scooter:     { sheet: 'enemies', cell: [0, 2], name: '폭주 배달 스쿠터',   hp: 112,  spd: 5.40, dmg: 14, scale: [2.75, 2.94], r: 0.82, xp: 12 },
       cart:        { sheet: 'enemies', cell: [1, 2], name: '오픈런 쇼핑카트',    hp: 185,  spd: 4.75, dmg: 19, scale: [2.72, 2.88], r: 0.85, xp: 14 },
       shieldguard: { sheet: 'enemies', cell: [2, 2], name: '철벽 방패 보안대원', hp: 240,  spd: 3.40, dmg: 20, scale: [2.78, 3.08], r: 0.86, xp: 20, elite: true, frontShield: 0.28 },
       karaoke:     { sheet: 'enemies', cell: [3, 2], name: '고성방가 노래방 진상', hp: 215, spd: 3.70, dmg: 18, scale: [2.68, 3.00], r: 0.80, xp: 20, elite: true },
       brute:       { sheet: 'enemies', cell: [0, 3], name: '야간 철거반 해머병', hp: 280,  spd: 3.50, dmg: 22, scale: [2.90, 3.18], r: 0.88, xp: 22, elite: true },
 
-      stationboss: { sheet: 'bosses',  cell: [0, 0], name: '2호선 지옥철 역무원장',    hp: 1250,   spd: 3.55, dmg: 16, scale: [3.95, 4.30], r: 1.30, xp: 95,  boss: true, goldDrop: 4,  patternName: '확성기 음파 & 열차 호출' },
-      courierboss: { sheet: 'bosses',  cell: [1, 0], name: '분노의 물류 상하차 반장',  hp: 2350,   spd: 3.70, dmg: 19, scale: [4.05, 4.42], r: 1.32, xp: 130, boss: true, goldDrop: 5,  patternName: '도넛 택배폭격 & 돌진' },
-      riderboss:   { sheet: 'bosses',  cell: [2, 0], name: '폭주 배달왕 라이더킹',     hp: 3900,   spd: 4.10, dmg: 22, scale: [4.25, 4.50], r: 1.36, xp: 170, boss: true, goldDrop: 6,  patternName: '화염 3단 질주 & 지뢰' },
-      gymboss:     { sheet: 'bosses',  cell: [3, 0], name: '3대 1000 단백질 관장',     hp: 6000,   spd: 3.85, dmg: 25, scale: [4.30, 4.65], r: 1.40, xp: 215, boss: true, goldDrop: 7,  patternName: '인-아웃 지진파 & 덤벨' },
-      voltboss:    { sheet: 'bosses',  cell: [0, 1], name: '한전 고압 변압기 괴수',    hp: 8800,   spd: 3.85, dmg: 28, scale: [4.35, 4.72], r: 1.42, xp: 265, boss: true, goldDrop: 8,  patternName: '십자 전류빔 & 유도뇌전' },
-      hoesik:      { sheet: 'bosses',  cell: [1, 1], name: '강제 회식 폭탄주 부장님',  hp: 12400,  spd: 3.95, dmg: 30, scale: [4.20, 4.58], r: 1.38, xp: 320, boss: true, goldDrop: 10, patternName: '소맥 풍차 & 법인카드빔' },
-      cartqueen:   { sheet: 'bosses',  cell: [2, 1], name: '오픈런 황금카트 여왕',     hp: 15500,  spd: 4.15, dmg: 33, scale: [4.42, 4.70], r: 1.45, xp: 390, boss: true, goldDrop: 12, patternName: '왕복 카트 뺑소니 & 폭격' },
-      riotboss:    { sheet: 'bosses',  cell: [3, 1], name: '기동대 철벽 방패 대장',    hp: 16800,  spd: 3.95, dmg: 35, scale: [4.42, 4.80], r: 1.46, xp: 470, boss: true, goldDrop: 14, patternName: '격자망 봉쇄 & 교차 테이저', frontShield: 0.30 },
-      wreckerboss: { sheet: 'bosses',  cell: [0, 2], name: '재개발 중장비 철거왕',     hp: 18500,  spd: 4.00, dmg: 38, scale: [4.62, 5.00], r: 1.52, xp: 570, boss: true, goldDrop: 16, patternName: '강철철구 대회전 & 싱크홀' },
-      fireboss:    { sheet: 'bosses',  cell: [1, 2], name: '변이 재난통제 사령관',     hp: 26500,  spd: 4.10, dmg: 42, scale: [4.85, 5.25], r: 1.58, xp: 750, boss: true, goldDrop: 25, patternName: '십자 화염참격 & 2페이즈 각성' }
+      stationboss: { sheet: 'bosses',  cell: [0, 0], name: '2호선 지옥철 역무원장',    hp: 1850,   spd: 3.85, dmg: 19, scale: [3.95, 4.30], r: 1.30, xp: 110, boss: true, goldDrop: 5,  patternName: '확성기 음파 & 열차 호출' },
+      courierboss: { sheet: 'bosses',  cell: [1, 0], name: '분노의 물류 상하차 반장',  hp: 3600,   spd: 4.00, dmg: 22, scale: [4.05, 4.42], r: 1.32, xp: 150, boss: true, goldDrop: 6,  patternName: '도넛 택배폭격 & 돌진' },
+      riderboss:   { sheet: 'bosses',  cell: [2, 0], name: '폭주 배달왕 라이더킹',     hp: 6400,   spd: 4.35, dmg: 26, scale: [4.25, 4.50], r: 1.36, xp: 195, boss: true, goldDrop: 8,  patternName: '화염 3단 질주 & 지뢰' },
+      gymboss:     { sheet: 'bosses',  cell: [3, 0], name: '3대 1000 단백질 관장',     hp: 10200,  spd: 4.10, dmg: 29, scale: [4.30, 4.65], r: 1.40, xp: 245, boss: true, goldDrop: 9,  patternName: '인-아웃 지진파 & 덤벨' },
+      voltboss:    { sheet: 'bosses',  cell: [0, 1], name: '한전 고압 변압기 괴수',    hp: 15200,  spd: 4.10, dmg: 33, scale: [4.35, 4.72], r: 1.42, xp: 300, boss: true, goldDrop: 11, patternName: '십자 전류빔 & 유도뇌전' },
+      hoesik:      { sheet: 'bosses',  cell: [1, 1], name: '강제 회식 폭탄주 부장님',  hp: 21500,  spd: 4.20, dmg: 36, scale: [4.20, 4.58], r: 1.38, xp: 360, boss: true, goldDrop: 13, patternName: '소맥 풍차 & 법인카드빔' },
+      cartqueen:   { sheet: 'bosses',  cell: [2, 1], name: '오픈런 황금카트 여왕',     hp: 26000,  spd: 4.40, dmg: 39, scale: [4.42, 4.70], r: 1.45, xp: 430, boss: true, goldDrop: 15, patternName: '왕복 카트 뺑소니 & 폭격' },
+      riotboss:    { sheet: 'bosses',  cell: [3, 1], name: '기동대 철벽 방패 대장',    hp: 30000,  spd: 4.18, dmg: 42, scale: [4.42, 4.80], r: 1.46, xp: 510, boss: true, goldDrop: 17, patternName: '격자망 봉쇄 & 교차 테이저', frontShield: 0.34 },
+      wreckerboss: { sheet: 'bosses',  cell: [0, 2], name: '재개발 중장비 철거왕',     hp: 35000,  spd: 4.25, dmg: 45, scale: [4.62, 5.00], r: 1.52, xp: 610, boss: true, goldDrop: 20, patternName: '강철철구 대회전 & 싱크홀' },
+      fireboss:    { sheet: 'bosses',  cell: [1, 2], name: '변이 재난통제 사령관',     hp: 48000,  spd: 4.35, dmg: 48, scale: [4.85, 5.25], r: 1.58, xp: 850, boss: true, goldDrop: 32, patternName: '십자 화염참격 & 2페이즈 각성' }
     };
 
-    // Strict 1-Minute Step Progression Table (Steps up cleanly every 60 seconds with full 남녀노소 diversity!)
+    // Smoothly Paced 1-Minute Progression Table (scales cleanly with Normal 1.0x -> Hard 1.55x -> Hell 2.35x!)
     const MINUTE_WAVE_TIERS = [
-      { min: 0, label: '1단계 · 한산한 새벽길',   hp: 0.68, spd: 0.78, dmg: 0.75, rate: 1.95, fronts: 1, pool: [['office', 0.36], ['office_f', 0.28], ['student', 0.24], ['guard_old', 0.12]] },
-      { min: 1, label: '2단계 · 역세권 출근 인파', hp: 1.00, spd: 0.87, dmg: 0.90, rate: 3.05, fronts: 2, pool: [['office', 0.24], ['office_f', 0.20], ['student', 0.22], ['bottle', 0.18], ['sprinter', 0.16]] },
-      { min: 2, label: '3단계 · 등산객·킥보드 합류', hp: 1.42, spd: 0.95, dmg: 1.06, rate: 4.20, fronts: 2, pool: [['office_f', 0.16], ['ajumma', 0.20], ['bottle', 0.16], ['hiker', 0.24], ['kickboard', 0.24]] },
-      { min: 3, label: '4단계 · 배달 피크타임',   hp: 1.98, spd: 1.03, dmg: 1.22, rate: 5.35, fronts: 2, pool: [['ajumma', 0.16], ['sprinter', 0.18], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28]] },
-      { min: 4, label: '5단계 · 방역·보안 통제선', hp: 2.70, spd: 1.10, dmg: 1.40, rate: 6.55, fronts: 3, pool: [['guard_old', 0.14], ['kickboard', 0.18], ['hazmat', 0.28], ['scooter', 0.22], ['shieldguard', 0.18]] },
-      { min: 5, label: '6단계 · 정전 도심 혼란',   hp: 3.60, spd: 1.17, dmg: 1.58, rate: 7.75, fronts: 3, pool: [['lpg', 0.18], ['hazmat', 0.24], ['scooter', 0.22], ['karaoke', 0.20], ['shieldguard', 0.16]] },
-      { min: 6, label: '7단계 · 마감세일 대폭주',  hp: 4.75, spd: 1.24, dmg: 1.78, rate: 9.00, fronts: 3, pool: [['ajumma', 0.16], ['karaoke', 0.18], ['cart', 0.36], ['shieldguard', 0.16], ['brute', 0.14]] },
-      { min: 7, label: '8단계 · 중장갑 철거 총공세', hp: 6.15, spd: 1.31, dmg: 2.00, rate: 10.30, fronts: 4, pool: [['hazmat', 0.16], ['cart', 0.28], ['karaoke', 0.16], ['shieldguard', 0.18], ['brute', 0.22]] },
-      { min: 8, label: '최종단계 · 사령관 결전',   hp: 7.75, spd: 1.36, dmg: 2.22, rate: 11.40, fronts: 4, pool: [['cart', 0.28], ['shieldguard', 0.24], ['karaoke', 0.16], ['brute', 0.32]] }
+      { min: 0, label: '1단계 · 출근길 시작',      hp: 0.92, spd: 0.95, dmg: 0.95, rate: 3.10, fronts: 2, pool: [['office', 0.34], ['office_f', 0.28], ['student', 0.24], ['guard_old', 0.14]] },
+      { min: 1, label: '2단계 · 역세권 인파 쇄도', hp: 1.38, spd: 1.02, dmg: 1.14, rate: 4.30, fronts: 3, pool: [['office_f', 0.20], ['student', 0.22], ['bottle', 0.20], ['sprinter', 0.22], ['kickboard', 0.16]] },
+      { min: 2, label: '3단계 · 등산객·킥보드 기습', hp: 1.98, spd: 1.08, dmg: 1.32, rate: 5.50, fronts: 3, pool: [['ajumma', 0.20], ['bottle', 0.18], ['hiker', 0.24], ['kickboard', 0.26], ['lpg', 0.12]] },
+      { min: 3, label: '4단계 · 피크타임 폭주족',  hp: 2.75, spd: 1.13, dmg: 1.52, rate: 6.75, fronts: 4, pool: [['sprinter', 0.16], ['hiker', 0.18], ['lpg', 0.20], ['scooter', 0.28], ['shieldguard', 0.18]] },
+      { min: 4, label: '5단계 · 방역·방패 포위망', hp: 3.72, spd: 1.18, dmg: 1.72, rate: 7.95, fronts: 4, pool: [['kickboard', 0.16], ['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.22], ['shieldguard', 0.22]] },
+      { min: 5, label: '6단계 · 정전 도심 대혼란', hp: 4.90, spd: 1.22, dmg: 1.94, rate: 9.15, fronts: 4, pool: [['lpg', 0.18], ['hazmat', 0.22], ['scooter', 0.20], ['karaoke', 0.20], ['brute', 0.20]] },
+      { min: 6, label: '7단계 · 마감세일 카트돌격', hp: 6.30, spd: 1.26, dmg: 2.16, rate: 10.35, fronts: 5, pool: [['karaoke', 0.18], ['cart', 0.34], ['shieldguard', 0.24], ['brute', 0.24]] },
+      { min: 7, label: '8단계 · 중장갑 철거 총공세', hp: 7.85, spd: 1.30, dmg: 2.38, rate: 11.55, fronts: 5, pool: [['lpg', 0.14], ['cart', 0.28], ['karaoke', 0.16], ['shieldguard', 0.20], ['brute', 0.22]] },
+      { min: 8, label: '최종단계 · 사령관 결전',   hp: 9.50, spd: 1.34, dmg: 2.60, rate: 12.75, fronts: 5, pool: [['cart', 0.26], ['shieldguard', 0.26], ['karaoke', 0.14], ['brute', 0.34]] }
+    ];
+
+    const MID_MINUTE_AMBUSHES = [
+      { time: 20,  title: '⚡ [00:20 양면기습] 급행 환승 러너 협공!', leader: 'sprinter', escort: 'student', count: 10 },
+      { time: 45,  title: '🧋 [00:45 원거리포위] 테이크아웃 투척 기습조!', leader: 'kickboard', escort: 'bottle', count: 9 },
+      { time: 90,  title: '🛴 [01:30 양면기습] 인도 질주 전동킥보드 편대!', leader: 'kickboard', escort: 'kickboard', count: 11 },
+      { time: 150, title: '🔥 [02:30 자폭돌격] LPG 가스통 자폭 특공대!', leader: 'lpg', escort: 'hiker', count: 12 },
+      { time: 210, title: '🛡️ [03:30 철벽압박] 기동 보안대 방패 포위진!', leader: 'shieldguard', escort: 'scooter', count: 12 },
+      { time: 270, title: '🎤 [04:30 광란협공] 심야 노래방 진상 & 철거반!', leader: 'brute', escort: 'karaoke', count: 12 },
+      { time: 330, title: '🛵 [05:30 폭주포위] 로켓 스쿠터 & 자폭병 협공!', leader: 'brute', escort: 'scooter', count: 14 },
+      { time: 390, title: '🛒 [06:30 사방충돌] 오픈런 카트 & 해머 기습단!', leader: 'brute', escort: 'cart', count: 13 },
+      { time: 450, title: '☠️ [07:30 최후방어선] 사령관 직속 중장갑 친위대!', leader: 'brute', escort: 'shieldguard', count: 15 }
     ];
 
     function getCurrentMinuteTier() {
@@ -3235,13 +3378,16 @@
     }
 
     function getDifficultyFactor() {
-      if (saveData.difficulty === 'casual') {
-        return { hp: 0.76, bossHp: 0.78, spd: 0.90, dmg: 0.78, hazardDmg: 0.75, density: 0.80, gold: 0.75 };
-      }
       if (saveData.difficulty === 'hell') {
-        return { hp: 1.85, bossHp: 1.90, spd: 1.18, dmg: 1.45, hazardDmg: 1.40, density: 1.55, gold: 1.40 };
+        // 3단계 지옥 (Hell): 최상위 엔드 콘텐츠 — 고밀도 물량·빠른 예고·무료 회복 제한·골드 2.0배!
+        return { hp: 2.35, bossHp: 2.65, spd: 1.22, dmg: 1.80, hazardDmg: 1.75, density: 1.82, telegraphMult: 0.78, projSpd: 0.92, frenzyChance: 0.16, gold: 2.00 };
       }
-      return { hp: 1.00, bossHp: 1.00, spd: 1.00, dmg: 1.00, hazardDmg: 1.00, density: 1.00, gold: 1.0 };
+      if (saveData.difficulty === 'hard') {
+        // 2단계 하드 (Hard): 영구 강화·진화 빌드 숙련자용 매운맛 — 양면 기습·결계 수축·골드 1.45배!
+        return { hp: 1.55, bossHp: 1.70, spd: 1.10, dmg: 1.35, hazardDmg: 1.30, density: 1.38, telegraphMult: 0.92, projSpd: 0.82, frenzyChance: 0.08, gold: 1.45 };
+      }
+      // 1단계 노말 (Normal - 기본 시작): 경쾌한 파밍·무기 조립·공정한 보스 예고·골드 1.0배!
+      return { hp: 1.00, bossHp: 1.00, spd: 0.96, dmg: 0.95, hazardDmg: 0.88, density: 1.00, telegraphMult: 1.12, projSpd: 0.72, frenzyChance: 0.025, gold: 1.00 };
     }
 
     function getEnemyStatScale() {
@@ -3256,30 +3402,36 @@
 
     function spawnEnemy(typeKey, x, z, customVel = null, dropsChest = false) {
       const def = ENEMY_TYPES[typeKey] || ENEMY_TYPES.office;
-      if (enemies.length >= 265 && !def.boss && !dropsChest) return null;
+      if (enemies.length >= 350 && !def.boss && !dropsChest) return null;
 
       const sc = getEnemyStatScale();
+      const df = getDifficultyFactor();
+      const frenzyAllowed = saveData.difficulty === 'normal' ? (game.time >= 120) : (game.time >= 25);
+      const frenzyRamp = saveData.difficulty === 'normal' ? 0.007 : 0.013;
+      const isFrenzy = !def.boss && !dropsChest && game.mode === 'playing' && frenzyAllowed && Math.random() < ((df.frenzyChance || 0.025) + Math.floor(game.time / 60) * frenzyRamp);
+      const scaleBoost = isFrenzy ? 1.16 : 1.0;
+
       const shadow = new THREE.Mesh(
         groundQuadGeo,
         new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
       );
-      shadow.scale.set(def.scale[0] * 0.72, 1, def.scale[0] * 0.42);
+      shadow.scale.set(def.scale[0] * scaleBoost * 0.72, 1, def.scale[0] * scaleBoost * 0.42);
       shadow.renderOrder = 4;
       entityGroup.add(shadow);
 
       let ring = null;
-      if (def.boss || def.elite || dropsChest) {
+      if (def.boss || def.elite || dropsChest || isFrenzy) {
         ring = new THREE.Mesh(
           groundQuadGeo,
           new THREE.MeshBasicMaterial({
-            map: def.boss ? firePoolTex : (typeKey === 'karaoke' ? cyanGlowTex : (dropsChest ? warmGlowTex : purpleFogTex)),
+            map: (def.boss || isFrenzy) ? firePoolTex : (typeKey === 'karaoke' ? cyanGlowTex : (dropsChest ? warmGlowTex : purpleFogTex)),
             transparent: true,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
-            opacity: def.boss ? 0.85 : 0.55
+            opacity: def.boss ? 0.85 : (isFrenzy ? 0.68 : 0.55)
           })
         );
-        ring.scale.set(def.scale[0] * 1.32, 1, def.scale[0] * 1.32);
+        ring.scale.set(def.scale[0] * scaleBoost * 1.32, 1, def.scale[0] * scaleBoost * 1.32);
         ring.renderOrder = 3;
         entityGroup.add(ring);
       }
@@ -3287,33 +3439,33 @@
       const [cols, rows] = SHEET_DIMS[def.sheet];
       const mat = createSpriteMaterial(def.sheet, cols, rows, def.cell[0], def.cell[1]);
       const mesh = new THREE.Mesh(bottomQuadGeo, mat);
-      mesh.scale.set(def.scale[0], def.scale[1], 1);
+      mesh.scale.set(def.scale[0] * scaleBoost, def.scale[1] * scaleBoost, 1);
       mesh.rotation.x = BILLBOARD_TILT_X;
       entityGroup.add(mesh);
 
-      const df = getDifficultyFactor();
-      const maxHp = Math.max(10, Math.round(def.hp * (def.boss ? df.bossHp : sc.hpMult)));
+      const rawMaxHp = Math.max(12, Math.round(def.hp * (def.boss ? df.bossHp : sc.hpMult) * (isFrenzy ? 2.20 : 1.0)));
       const e = {
         typeKey,
-        name: def.name,
+        name: isFrenzy ? `광폭 ${def.name}` : def.name,
         patternName: def.patternName || '접근',
         x,
         z,
         vx: customVel ? customVel.vx : 0,
         vz: customVel ? customVel.vz : 0,
         chargeTimer: customVel ? customVel.dur : 0,
-        hp: maxHp,
-        maxHp,
-        spd: def.spd * (def.boss ? df.spd : sc.spdMult),
-        dmg: Math.max(3, Math.round(def.dmg * (def.boss ? df.dmg : sc.dmgMult))),
-        r: def.r,
-        baseW: def.scale[0],
-        baseH: def.scale[1],
-        xp: Math.max(1, Math.round(def.xp * getTimeXpMultiplier())),
+        hp: rawMaxHp,
+        maxHp: rawMaxHp,
+        spd: def.spd * (def.boss ? df.spd : sc.spdMult) * (isFrenzy ? 1.18 : 1.0),
+        dmg: Math.max(4, Math.round(def.dmg * (def.boss ? df.dmg : sc.dmgMult) * (isFrenzy ? 1.28 : 1.0))),
+        r: def.r * scaleBoost,
+        baseW: def.scale[0] * scaleBoost,
+        baseH: def.scale[1] * scaleBoost,
+        xp: Math.max(1, Math.round(def.xp * (isFrenzy ? 1.45 : 1.0) * getTimeXpMultiplier())),
         goldDrop: def.goldDrop || 0,
-        frontShield: def.frontShield || 0,
+        frontShield: def.frontShield || (isFrenzy ? 0.16 : 0),
         boss: !!def.boss,
-        elite: !!def.elite,
+        elite: !!(def.elite || isFrenzy),
+        frenzyElite: isFrenzy,
         phase2: false,
         dropsChest: !!(def.boss || dropsChest),
         flash: 0,
@@ -3338,8 +3490,8 @@
 
     function spawnDangerCircle(x, z, radius, delay, dmg, kind = 'parcel', hurtsEnemies = false) {
       const df = getDifficultyFactor();
-      const fairDelay = Math.max(0.55, delay);
-      const scaledDmg = Math.max(5, Math.round(dmg * df.hazardDmg));
+      const fairDelay = Math.max(0.55, delay * (df.telegraphMult || 0.86));
+      const scaledDmg = Math.max(6, Math.round(dmg * df.hazardDmg));
       const mat = new THREE.MeshBasicMaterial({
         map: dangerCircleTex,
         transparent: true,
@@ -3354,16 +3506,17 @@
       dangerCircles.push({ x, z, r: radius, timer: fairDelay, maxTimer: fairDelay, dmg: scaledDmg, kind, hurtsEnemies, mesh });
     }
 
-    function spawnBossBullet(x, z, vx, vz, dmg, iconObj, size = 1.15, curveRate = 0, life = 3.8) {
+    function spawnBossBullet(x, z, vx, vz, dmg, iconObj, size = 1.15, curveRate = 0, life = 4.6) {
       const df = getDifficultyFactor();
-      const scaledDmg = Math.max(4, Math.round(dmg * df.hazardDmg));
+      const pMult = df.projSpd || 0.80;
+      const scaledDmg = Math.max(6, Math.round(dmg * df.hazardDmg));
       const mat = createIconSpriteMaterial(iconObj);
       const mesh = new THREE.Mesh(unitQuadGeo, mat);
       mesh.scale.set(size, size, 1);
       mesh.rotation.x = BILLBOARD_TILT_X;
       mesh.position.set(x, 0.9, z);
       entityGroup.add(mesh);
-      enemyBullets.push({ x, z, vx: vx * 1.02, vz: vz * 1.02, dmg: scaledDmg, r: size * 0.36, curveRate, life, trailTick: 0, mesh });
+      enemyBullets.push({ x, z, vx: vx * pMult, vz: vz * pMult, dmg: scaledDmg, r: size * 0.34, curveRate, life, trailTick: 0, mesh });
     }
 
     function spawnShockRing(x, z, startR, endR, dur, colorHex = 0x38bdf8) {
@@ -3420,8 +3573,9 @@
       mesh.rotation.y = -ang;
       mesh.renderOrder = 2550;
       entityGroup.add(mesh);
-      const effWarn = isEnemyHazard && warnDur > 0 ? warnDur + 0.18 : warnDur;
-      const effDmg = isEnemyHazard ? Math.max(6, Math.round(dmg * getDifficultyFactor().hazardDmg)) : dmg;
+      const dfL = getDifficultyFactor();
+      const effWarn = isEnemyHazard && warnDur > 0 ? Math.max(0.45, warnDur * (dfL.telegraphMult || 0.86)) : warnDur;
+      const effDmg = isEnemyHazard ? Math.max(8, Math.round(dmg * dfL.hazardDmg)) : dmg;
       laserBeams.push({
         mesh, geo, x1, z1, x2, z2, width, colorHex,
         warn: effWarn, life: dur, maxLife: dur,
@@ -3572,22 +3726,25 @@
       if (game.bossArena && game.bossArena.mesh) {
         entityGroup.remove(game.bossArena.mesh);
       }
-      // Generous 27m wide intersection zone so bosses march in from afar without cramping player kiting!
-      const radius = 27.0;
+      const isNormal = saveData.difficulty === 'normal';
+      const isHell = saveData.difficulty === 'hell';
+      const radius = isNormal ? 23.5 : (isHell ? 18.5 : 20.5);
+      const minR = isNormal ? 23.5 : (isHell ? 13.8 : 15.5);
+      const shrinkRate = isNormal ? 0.0 : (isHell ? 0.18 : 0.10);
       const mat = new THREE.MeshBasicMaterial({
         map: shockRingTex,
-        color: 0xf43f5e,
+        color: isNormal ? 0x38bdf8 : (isHell ? 0xf43f5e : 0xf59e0b),
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        opacity: 0.52
+        opacity: isNormal ? 0.42 : 0.54
       });
       const mesh = new THREE.Mesh(groundQuadGeo, mat);
       mesh.position.set(cx, 0.032, cz);
       mesh.scale.set(radius * 2.08, 1, radius * 2.08);
       mesh.renderOrder = 5;
       entityGroup.add(mesh);
-      game.bossArena = { x: cx, z: cz, r: radius, bossRef, timer: duration, mesh, zapTick: 0 };
+      game.bossArena = { x: cx, z: cz, r: radius, minR, shrinkRate, bossRef, timer: duration, mesh, zapTick: 0 };
     }
 
     function triggerKoreanEvent(evDef) {
@@ -3619,9 +3776,11 @@
         spawnBossArenaRing(player.x, player.z, boss, evDef.duration + 22);
       }
 
+      const escortMult = saveData.difficulty === 'normal' ? 0.65 : (saveData.difficulty === 'hell' ? 1.25 : 1.0);
       const spawnEscortArc = (count, kindFn, spreadRad = 0.48, extraDist = 3.0) => {
-        for (let i = 0; i < count; i++) {
-          const u = count > 1 ? (i / (count - 1)) - 0.5 : 0;
+        const effCount = Math.max(4, Math.round(count * escortMult));
+        for (let i = 0; i < effCount; i++) {
+          const u = effCount > 1 ? (i / (effCount - 1)) - 0.5 : 0;
           const pt = getFarSpawnPos(spawnAng + u * spreadRad * 2, 0.06, extraDist + (i % 3) * 1.5);
           spawnEnemy(kindFn(i), pt.x, pt.z);
         }
@@ -3629,39 +3788,44 @@
 
       const roadZ = Math.round(player.z / CHUNK_SIZE) * CHUNK_SIZE;
       if (evDef.id === 'boss_min1_station') {
-        createHazardLane(player.x, roadZ, 42, 4.4, 0, 4.5);
-        const rushKinds = ['office', 'office_f', 'student', 'ajumma', 'office'];
-        for (let i = 0; i < 10; i++) {
-          spawnEnemy(rushKinds[i % rushKinds.length], player.x - 25 - (i % 5) * 2.1, roadZ + ((i % 3) - 1) * 1.35, { vx: 5.8, vz: 0, dur: 5.5 });
+        createHazardLane(player.x, roadZ, 44, 4.6, 0, 4.5);
+        createHazardLane(player.x, roadZ + 3.2, 44, 3.0, Math.PI, 4.5);
+        const rushKinds = ['office', 'sprinter', 'student', 'ajumma', 'bottle'];
+        const subwayRushCnt = Math.round(16 * escortMult);
+        for (let i = 0; i < subwayRushCnt; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          spawnEnemy(rushKinds[i % rushKinds.length], player.x - dir * (24 + (i % 6) * 2.0), roadZ + ((i % 4) - 1.5) * 1.4, { vx: dir * 6.8, vz: 0, dur: 5.5 });
         }
       } else if (evDef.id === 'boss_min2_courier') {
-        spawnEscortArc(7, i => (i % 2 === 0 ? 'bottle' : 'kickboard'), 0.45, 3.2);
+        spawnEscortArc(11, i => (i % 2 === 0 ? 'bottle' : 'kickboard'), 0.55, 2.8);
       } else if (evDef.id === 'boss_min3_rider') {
-        for (let i = -1; i <= 1; i += 2) {
-          const lz = player.z + i * 3.6;
-          createHazardLane(player.x, lz, 42, 2.2, 0, 3.5);
-          for (let k = 0; k < 3; k++) {
-            spawnEnemy('scooter', player.x - (25 + k * 3.2), lz, { vx: 8.8, vz: 0, dur: 4.5 });
+        for (let i = -1; i <= 1; i++) {
+          const lz = player.z + i * 3.2;
+          const dir = i === 0 ? -1 : 1;
+          createHazardLane(player.x, lz, 44, 2.3, dir > 0 ? 0 : Math.PI, 3.6);
+          for (let k = 0; k < 4; k++) {
+            spawnEnemy('scooter', player.x - dir * (24 + k * 3.0), lz, { vx: dir * 9.8, vz: 0, dur: 4.5 });
           }
         }
       } else if (evDef.id === 'boss_min4_gym') {
-        spawnEscortArc(8, i => (i % 2 === 0 ? 'sprinter' : 'hiker'), 0.52, 3.2);
+        spawnEscortArc(12, i => (i % 3 === 0 ? 'lpg' : (i % 2 === 0 ? 'sprinter' : 'hiker')), 0.58, 2.8);
       } else if (evDef.id === 'boss_min5_volt') {
-        game.blackoutTimer = 9;
-        spawnEscortArc(8, i => (i % 3 === 0 ? 'lpg' : 'hazmat'), 0.52, 3.5);
+        game.blackoutTimer = 13;
+        spawnEscortArc(12, i => (i % 2 === 0 ? 'lpg' : 'hazmat'), 0.58, 3.0);
       } else if (evDef.id === 'boss_min6_hoesik') {
-        spawnEscortArc(10, i => (i % 4 === 0 ? 'karaoke' : 'office'), 0.60, 3.5);
+        spawnEscortArc(14, i => (i % 3 === 0 ? 'karaoke' : (i % 2 === 0 ? 'scooter' : 'shieldguard')), 0.68, 3.0);
       } else if (evDef.id === 'boss_min7_cart') {
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 12; i++) {
           const side = i % 2 === 0 ? 1 : -1;
-          spawnEnemy('cart', player.x - side * 26.0, player.z + ((i % 4) - 1.5) * 2.2, { vx: side * 6.8, vz: 0, dur: 4.4 });
+          spawnEnemy('cart', player.x - side * 25.5, player.z + ((i % 6) - 2.5) * 1.9, { vx: side * 7.8, vz: 0, dur: 4.5 });
         }
       } else if (evDef.id === 'boss_min8_riot') {
-        spawnEscortArc(6, () => 'shieldguard', 0.42, 3.5);
+        spawnEscortArc(10, i => (i % 3 === 0 ? 'karaoke' : 'shieldguard'), 0.52, 3.0);
       } else if (evDef.id === 'boss_min9_wrecker') {
-        spawnEscortArc(8, i => (i % 2 === 0 ? 'brute' : 'cart'), 0.52, 3.8);
+        spawnEscortArc(12, i => (i % 2 === 0 ? 'brute' : 'cart'), 0.58, 3.2);
       } else if (evDef.id === 'boss_min10_final') {
-        spawnEscortArc(10, i => (i % 2 === 0 ? 'shieldguard' : 'brute'), 0.58, 4.0);
+        game.blackoutTimer = 10;
+        spawnEscortArc(15, i => (i % 3 === 0 ? 'lpg' : (i % 2 === 0 ? 'shieldguard' : 'brute')), 0.65, 3.4);
       }
     }
 
@@ -3783,7 +3947,7 @@
         x: x + (Math.random() - 0.5) * 0.4,
         y: 2.15,
         z,
-        val: Math.max(1, Math.round(amount)),
+        val: typeof amount === 'string' ? amount : Math.max(1, Math.round(amount) || 0),
         crit,
         color: color || (crit ? '#fde047' : '#e2e8f0'),
         life: crit ? 0.55 : 0.38
@@ -3804,10 +3968,14 @@
         }
       }
 
+      // Tight anti-melt cap so bosses always unleash sustained bullet-hell patterns
+      if (e.boss) {
+        dmg = Math.min(dmg, e.maxHp * 0.042);
+      }
       e.hp -= dmg;
       e.flash = 1.0;
-      if (stunDur > e.stun) e.stun = stunDur;
-      const kbResist = e.boss ? 0.04 : (e.elite || e.typeKey === 'cart' ? 0.22 : 0.85);
+      if (stunDur > e.stun) e.stun = e.boss ? stunDur * 0.35 : stunDur;
+      const kbResist = e.boss ? 0.03 : (e.frenzyElite ? 0.16 : (e.elite || e.typeKey === 'cart' ? 0.20 : 0.78));
       e.x += knockX * kbResist;
       e.z += knockZ * kbResist;
 
@@ -3820,10 +3988,10 @@
       }
       SFX.hit();
 
-      if (e.typeKey === 'fireboss' && !e.phase2 && e.hp > 0 && e.hp <= e.maxHp * 0.55) {
+      if (e.typeKey === 'fireboss' && !e.phase2 && e.hp > 0 && e.hp <= e.maxHp * 0.65) {
         e.phase2 = true;
         e.name = '각성 마그마 재난사령관';
-        e.spd *= 1.18;
+        e.spd *= 1.26;
         const [cols2, rows2] = SHEET_DIMS.bosses;
         e.mesh.material = createSpriteMaterial('bosses', cols2, rows2, 2, 2);
         spawnShockRing(e.x, e.z, 0.8, 9.5, 0.55, 0xf97316);
@@ -3898,9 +4066,15 @@
 
       if (e.dropsChest) {
         spawnPickup('chest', e.x, e.z);
-      } else if (Math.random() < 0.0075) {
+        if (saveData.difficulty === 'normal' || saveData.difficulty === 'hard') {
+          spawnPickup('heal', e.x + 1.15, e.z + 0.65);
+        }
+      } else if (e.ambushLeader) {
+        spawnGem(e.x, e.z, Math.round(e.xp * 2.2));
+        if (Math.random() < 0.45) spawnPickup('heal', e.x, e.z);
+      } else if (Math.random() < 0.0034) {
         const r = Math.random();
-        spawnPickup(r < 0.48 ? 'heal' : (r < 0.84 ? 'magnet' : 'bomb'), e.x, e.z);
+        spawnPickup(r < 0.38 ? 'heal' : (r < 0.84 ? 'magnet' : 'bomb'), e.x, e.z);
       }
 
       if (e.typeKey === 'fireboss' && game.mode === 'playing') {
@@ -4073,8 +4247,9 @@
           for (let b = breakables.length - 1; b >= 0; b--) {
             if (Math.hypot(breakables[b].x - player.x, breakables[b].z - player.z) <= reach + 0.8) hitBreakable(b, dmg);
           }
-          if (bat.evolved && hitCount > 0) {
-            player.hp = Math.min(player.maxHp, player.hp + Math.min(4, hitCount));
+          if (bat.evolved && hitCount > 0 && game.time >= (player._batHealAt || 0)) {
+            player._batHealAt = game.time + 1.35;
+            player.hp = Math.min(player.maxHp, player.hp + Math.min(2, hitCount));
           }
         }
       }
@@ -4511,9 +4686,16 @@
       if (player.xp < player.xpNeed) return;
       player.xp -= player.xpNeed;
       player.level++;
-      player.hp = Math.min(player.maxHp, player.hp + Math.max(2, Math.round(player.maxHp * 0.04)));
-      // Smooth progression curve matched to 1-minute wave tiers!
-      player.xpNeed = Math.round(player.xpNeed * 1.19 + 8);
+      // 단계별 레벨업 회복 분배: 노말(+3 및 6레벨마다 10%), 하드(6레벨마다 8%), 지옥(무료 회복 0)
+      const isHellMode = saveData.difficulty === 'hell';
+      const isNormalMode = saveData.difficulty === 'normal';
+      const lvHeal = isHellMode
+        ? 0
+        : (player.level % 6 === 0)
+          ? Math.max(6, Math.round(player.maxHp * (isNormalMode ? 0.10 : 0.08)))
+          : (isNormalMode ? 3 : 0);
+      if (lvHeal > 0) player.hp = Math.min(player.maxHp, player.hp + lvHeal);
+      player.xpNeed = Math.round(player.xpNeed * 1.195 + 9);
       SFX.levelUp();
       spawnShockRing(player.x, player.z, 0.6, 7.2, 0.38, 0x34d399);
       spawnParticles(player.x, player.z, 0xfde047, 14, 7.5);
@@ -4898,6 +5080,19 @@
       const curTier = getCurrentMinuteTier();
       document.getElementById('hud-xp-mult-badge').textContent = `📈 ${curTier.label} · XP x${curXpScale.toFixed(1)}`;
 
+      const diffBadgeEl = document.getElementById('hud-diff-badge');
+      if (diffBadgeEl) {
+        if (saveData.difficulty === 'hell') {
+          diffBadgeEl.textContent = '💀지옥';
+          diffBadgeEl.className = 'px-1.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/60 text-rose-200 text-[9px] font-black leading-none';
+        } else if (saveData.difficulty === 'hard') {
+          diffBadgeEl.textContent = '🔥하드';
+          diffBadgeEl.className = 'px-1.5 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-200 text-[9px] font-black leading-none';
+        } else {
+          diffBadgeEl.textContent = '⚔️노말';
+          diffBadgeEl.className = 'px-1.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-400/55 text-emerald-200 text-[9px] font-black leading-none';
+        }
+      }
       const mins = String(Math.floor(game.time / 60)).padStart(2, '0');
       const secs = String(Math.floor(game.time % 60)).padStart(2, '0');
       document.getElementById('hud-timer').textContent = `${mins}:${secs}`;
@@ -4922,9 +5117,6 @@
         if ((game.overdriveTimer || 0) > 0) {
           momChip.textContent = `🔥 배달화력폭주 ${Math.ceil(game.overdriveTimer)}s`;
           momChip.className = 'text-[9px] font-black text-amber-200 bg-rose-600/80 px-2 py-0.5 rounded-full border border-amber-300 whitespace-nowrap animate-pulse';
-        } else if ((player.campTimer || 0) >= 1.6) {
-          momChip.textContent = `🚨 정지 단속경고! 이동!`;
-          momChip.className = 'text-[9px] font-black text-rose-200 bg-rose-950/90 px-2 py-0.5 rounded-full border border-rose-400 whitespace-nowrap animate-pulse';
         } else if ((player.momentum || 0) >= 0.65) {
           momChip.textContent = `⚡ 기동각성 (공속+18%·치명+10%)`;
           momChip.className = 'text-[9px] font-black text-cyan-200 bg-cyan-950/85 px-2 py-0.5 rounded-full border border-cyan-400/70 whitespace-nowrap';
@@ -4990,63 +5182,124 @@
       const curShards = (saveData.heroAdShards && saveData.heroAdShards[h.id]) || 0;
       const powerPips = Math.min(5, Math.max(2, Math.round((h.stats.dmg - 0.85) * 10) + 2));
 
+      const totalHp = h.stats.hp + (saveData.upgrades.hp || 0) * 20 + ((saveData.relics && saveData.relics.thermos) || 0) * 18;
+      const totalAtkPct = Math.round((h.stats.dmg * (1 + (saveData.upgrades.atk || 0) * 0.10) - 1) * 100);
       host.innerHTML = `
-        <div class="lu-card-wrap ${isSelected ? 'is-synergy' : ''} w-full">
-          <div class="lu-card-frame chamfer-clip w-full">
-            <div class="lu-card-inner chamfer-clip w-full flex flex-col">
-              <div class="px-3 pt-2.5 pb-2 flex items-center gap-3 relative">
-                <span class="absolute top-2 right-3 px-2 py-0.5 rounded-full text-[9px] font-black ${
-                  isSelected
-                    ? 'bg-emerald-400/20 border border-emerald-400/60 text-emerald-300'
-                    : unlocked
-                      ? 'bg-cyan-400/20 border border-cyan-400/50 text-cyan-200'
-                      : 'bg-amber-400/20 border border-amber-400/50 text-amber-300'
-                }">${isSelected ? '✔ 출전 대기' : unlocked ? '보유 생존자' : '🔒 미영입'} · ${homeHeroPreviewIdx + 1}/${HEROES.length}</span>
+        <div class="lobby-glass-card rounded-2xl overflow-hidden flex flex-col justify-between h-full transition ${
+          isSelected ? 'border-cyan-400/65 shadow-[0_0_26px_rgba(34,211,238,0.22)]' : 'border-amber-400/40'
+        }">
+          <!-- Clean Non-Overlapping Card Header -->
+          <div class="px-3.5 pt-2.5 pb-1.5 flex items-center justify-between gap-2 border-b border-white/10 bg-slate-950/45">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-black text-cyan-300 shrink-0">${h.role || '특수 생존자'}</span>
+              <h3 class="font-display text-base sm:text-xl text-white truncate">${h.name}</h3>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+              isSelected
+                ? 'bg-emerald-400/20 border border-emerald-400/60 text-emerald-300'
+                : unlocked
+                  ? 'bg-sky-400/20 border border-sky-400/50 text-sky-200'
+                  : 'bg-amber-400/20 border border-amber-400/50 text-amber-300'
+            }">${isSelected ? '✔ 출전 대기' : unlocked ? '보유중' : `🔒 미영입`}</span>
+          </div>
 
-                <div class="lu-icon-ring shrink-0" style="width:74px;height:74px;">
-                  <div class="hero-float-anim">
-                    ${spriteBoxHTML('heroes', isSelected ? h.runCell[0] : h.cell[0], isSelected ? h.runCell[1] : h.cell[1], 4, 3, 56)}
-                  </div>
-                </div>
-
-                <div class="min-w-0 flex-1 text-left pt-3">
-                  <div class="font-display text-base sm:text-xl text-white truncate">${h.name}</div>
-                  <div class="text-[10px] sm:text-[11px] font-bold text-cyan-200 leading-snug mt-0.5">${h.perk}</div>
-                  <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-300 font-bold">
-                    <span>❤️ 체력 ${h.stats.hp}</span>
-                    <span>·</span>
-                    <span class="flex items-center gap-1">화력 ${buildMiniPipsHTML(powerPips, false, 5)}</span>
-                  </div>
-                </div>
+          <!-- Center Pedestal + Crisp Stat Chips -->
+          <div class="px-3.5 py-2.5 flex items-center gap-3.5 flex-1">
+            <div class="hero-holo-pad w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-2xl flex items-center justify-center shrink-0">
+              <div class="hero-float-anim">
+                ${spriteBoxHTML('heroes', isSelected ? h.runCell[0] : h.cell[0], isSelected ? h.runCell[1] : h.cell[1], 4, 3, 64)}
               </div>
+            </div>
 
-              <div class="lu-evo-footer px-3 py-1.5 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  ${iconSpriteHTML(wDef.icon, 20)}
-                  <span class="text-[10px] text-pink-200 font-black">+</span>
-                  ${iconSpriteHTML(pDef.icon, 18)}
-                  <span class="text-[10px] text-amber-300 font-black">➔</span>
-                  ${iconSpriteHTML(wDef.evoIcon, 22)}
-                  <div class="min-w-0 ml-0.5 text-left">
-                    <div class="text-[9px] font-bold text-amber-300 leading-none">전용 시작무기 ➔ 초월 진화</div>
-                    <div class="text-[10.5px] sm:text-xs font-black text-white truncate">${wDef.name} ➔ ${wDef.evolvedName}</div>
-                  </div>
+            <div class="min-w-0 flex-1 flex flex-col gap-1.5 text-left">
+              <p class="text-[11px] sm:text-xs font-bold text-slate-200 leading-snug">${h.perk}</p>
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-extrabold">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 border border-emerald-400/30 text-emerald-300">❤️ 체력 ${totalHp}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 border border-rose-400/30 text-rose-300">⚔️ 화력 ${totalAtkPct >= 0 ? '+' : ''}${totalAtkPct}%</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-950/85 border border-sky-400/30 text-sky-300">👟 기동 ${h.stats.speed.toFixed(1)}</span>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-950/85 border border-white/10 text-slate-300">성장 ${buildMiniPipsHTML(powerPips, false, 5)}</span>
+              </div>
+              ${!unlocked ? `
+                <div class="flex items-center gap-1.5 pt-0.5">
+                  <button type="button" id="btn-home-unlock-gold" class="px-2.5 py-1 rounded-xl text-[10.5px] font-black transition ${
+                    saveData.gold >= h.cost ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow' : 'bg-slate-900/90 text-slate-300 border border-white/15'
+                  }">🪙 ${h.cost.toLocaleString()} 영입</button>
+                  <button type="button" id="btn-home-unlock-ad" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-[10.5px] font-black transition">
+                    <span class="ad-badge">Ad</span>조각 ${curShards}/${h.adShardsNeeded}
+                  </button>
                 </div>
-                ${!unlocked ? `
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" id="btn-home-unlock-gold" class="px-2 py-1 rounded-lg text-[10px] font-black ${
-                      saveData.gold >= h.cost ? 'bg-amber-400 text-slate-950' : 'bg-slate-900/90 text-slate-300 border border-white/15'
-                    }">🪙${h.cost}</button>
-                    <button type="button" id="btn-home-unlock-ad" class="px-2 py-1 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-black">
-                      <span class="ad-badge">Ad</span>${curShards}/${h.adShardsNeeded}
-                    </button>
-                  </div>
-                ` : ''}
+              ` : (!isSelected ? `
+                <div class="pt-0.5">
+                  <button type="button" id="btn-home-select-now" class="px-3 py-1 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-[11px] font-black shadow transition">이 생존자로 출전하기</button>
+                </div>
+              ` : '')}
+            </div>
+          </div>
+
+          <!-- Dedicated Weapon -> Evolution Synergy Strip -->
+          <div class="px-3.5 py-2 bg-gradient-to-r from-fuchsia-950/65 via-indigo-950/70 to-slate-950/85 border-t border-pink-400/30 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <div class="p-1 rounded-lg bg-slate-950/80 border border-cyan-400/35 shrink-0">${iconSpriteHTML(wDef.icon, 20)}</div>
+              <span class="text-[10px] text-pink-300 font-black">+</span>
+              <div class="p-1 rounded-lg bg-slate-950/80 border border-white/15 shrink-0">${iconSpriteHTML(pDef.icon, 18)}</div>
+              <span class="text-[10px] text-amber-300 font-black">➔</span>
+              <div class="p-1 rounded-lg bg-amber-500/15 border border-amber-400/50 shrink-0">${iconSpriteHTML(wDef.evoIcon, 22)}</div>
+              <div class="min-w-0 ml-1 text-left">
+                <div class="text-[9.5px] font-extrabold text-amber-300 leading-none">시작무기 Lv.5 + ${pDef.name}</div>
+                <div class="text-[11px] sm:text-xs font-black text-white truncate mt-0.5">${wDef.name} ➔ ${wDef.evolvedName}</div>
               </div>
             </div>
           </div>
         </div>
       `;
+
+      const selNowBtn = document.getElementById('btn-home-select-now');
+      if (selNowBtn) {
+        selNowBtn.addEventListener('click', () => {
+          unlockAudioOnce();
+          saveData.selectedHero = h.id;
+          persistSave();
+          initRun(true);
+          renderLobby();
+        });
+      }
+
+      const stripEl = document.getElementById('home-hero-strip');
+      if (stripEl) {
+        stripEl.innerHTML = HEROES.map((item, idx) => {
+          const itemUnlocked = saveData.unlockedHeroes.includes(item.id);
+          const itemFocused = idx === homeHeroPreviewIdx;
+          const itemEquipped = saveData.selectedHero === item.id;
+          return `
+            <button type="button" data-hidx="${idx}" class="home-strip-item relative h-9 sm:h-10 rounded-xl border flex items-center justify-center transition active:scale-95 ${
+              itemFocused
+                ? 'bg-cyan-500/25 border-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.35)]'
+                : itemUnlocked
+                  ? 'bg-slate-900/85 border-white/15 hover:border-cyan-400/45'
+                  : 'bg-slate-950/85 border-white/5 opacity-60 hover:opacity-90'
+            }" title="${item.name}">
+              ${spriteBoxHTML('heroes', item.cell[0], item.cell[1], 4, 3, 28)}
+              ${itemEquipped ? '<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 text-slate-950 text-[8px] font-black flex items-center justify-center shadow">✔</span>' : ''}
+              ${!itemUnlocked ? '<span class="absolute bottom-0.5 right-0.5 text-[8px] leading-none">🔒</span>' : ''}
+            </button>
+          `;
+        }).join('');
+        stripEl.querySelectorAll('.home-strip-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            unlockAudioOnce();
+            const idx = Number(btn.getAttribute('data-hidx') || 0);
+            homeHeroPreviewIdx = idx;
+            const cand = HEROES[idx];
+            if (cand && saveData.unlockedHeroes.includes(cand.id)) {
+              saveData.selectedHero = cand.id;
+              persistSave();
+              initRun(true);
+            }
+            SFX.gem(1);
+            renderLobby();
+          });
+        });
+      }
 
       const gUnlock = document.getElementById('btn-home-unlock-gold');
       if (gUnlock) {
@@ -5093,7 +5346,8 @@
       const bRem = String(Math.floor(bestSec % 60)).padStart(2, '0');
       const recChip = document.getElementById('home-record-chip');
       if (recChip) {
-        recChip.textContent = `🏆 최고 ${bMin}:${bRem} · 누적 처치 ${(saveData.stats.totalKills || 0).toLocaleString()}`;
+        const clearsTxt = (saveData.stats.clears || 0) > 0 ? ` · 👑${saveData.stats.clears}클` : '';
+        recChip.textContent = `최고 ${bMin}:${bRem} · ${(saveData.stats.totalKills || 0).toLocaleString()}킬${clearsTxt}`;
       }
       const freePill = document.getElementById('home-gacha-free-pill');
       if (freePill) {
@@ -5103,21 +5357,50 @@
           : 'px-1.5 py-0.2 rounded-full bg-sky-500/30 text-sky-200 text-[9px] font-black';
       }
 
+      const upgDot = document.getElementById('upgrade-red-dot');
+      if (upgDot) {
+        const canAffordAny = META_UPGRADES.some(u => {
+          const lv = saveData.upgrades[u.id] || 0;
+          return lv < u.max && saveData.gold >= Math.round(u.baseCost * Math.pow(u.scale, lv));
+        }) || saveData.dailyGachaAdLeft > 0;
+        upgDot.classList.toggle('hidden', !canAffordAny);
+      }
+
       updateBgmButtons();
       updateMissionBadge();
       renderHomeHeroShowcase();
 
-      const curDiff = saveData.difficulty || 'normal';
-      document.getElementById('btn-diff-casual').className = `px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition leading-tight text-center ${
-        curDiff === 'casual' ? 'border-emerald-400 bg-emerald-500/25 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.35)]' : 'border-white/10 bg-[#131c2e] text-[#94a3b8] hover:text-emerald-300'
+      const curDiff = ['normal', 'hard', 'hell'].includes(saveData.difficulty) ? saveData.difficulty : 'normal';
+      const scMap = saveData.stageClears || { normal: 0, hard: 0, hell: 0 };
+      document.getElementById('btn-diff-normal').className = `p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5 ${
+        curDiff === 'normal' ? 'border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-[0_0_14px_rgba(52,211,153,0.38)]' : 'border-white/10 bg-[#0f172a]/90 text-slate-400 hover:text-emerald-200'
       }`;
-      document.getElementById('btn-diff-normal').className = `px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition leading-tight text-center ${
-        curDiff === 'normal' ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100 shadow-[0_0_12px_rgba(34,211,238,0.35)]' : 'border-white/10 bg-[#131c2e] text-[#94a3b8] hover:text-white'
+      document.getElementById('btn-diff-hard').className = `p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5 ${
+        curDiff === 'hard' ? 'border-amber-400 bg-amber-500/25 text-amber-100 shadow-[0_0_14px_rgba(251,191,36,0.38)]' : 'border-white/10 bg-[#0f172a]/90 text-slate-400 hover:text-amber-200'
       }`;
-      document.getElementById('btn-diff-hell').className = `px-2 py-2 rounded-xl text-[10px] sm:text-[11px] font-extrabold border transition leading-tight text-center ${
-        curDiff === 'hell' ? 'border-rose-400 bg-rose-500/25 text-rose-200 shadow-[0_0_12px_rgba(251,113,133,0.35)]' : 'border-white/10 bg-[#131c2e] text-[#94a3b8] hover:text-rose-300'
+      document.getElementById('btn-diff-hell').className = `p-2 sm:p-2.5 rounded-xl border transition text-center flex flex-col items-center justify-center gap-0.5 ${
+        curDiff === 'hell' ? 'border-rose-400 bg-rose-500/25 text-rose-100 shadow-[0_0_14px_rgba(251,113,133,0.42)]' : 'border-white/10 bg-[#0f172a]/90 text-slate-400 hover:text-rose-300'
       }`;
-      document.getElementById('btn-diff-hell').textContent = '💀 야근 불지옥 (적 2.2배 · 골드 1.4배)';
+      const stepNorm = document.getElementById('badge-step-normal');
+      const stepHard = document.getElementById('badge-step-hard');
+      const stepHell = document.getElementById('badge-step-hell');
+      if (stepNorm) stepNorm.textContent = scMap.normal > 0 ? '1단계 · 👑클리어' : '1단계 · 기본';
+      if (stepHard) stepHard.textContent = scMap.hard > 0 ? '2단계 · 👑클리어' : (scMap.normal > 0 ? '2단계 · 추천!' : '2단계 · 숙련');
+      if (stepHell) stepHell.textContent = scMap.hell > 0 ? '3단계 · 👑정복' : (scMap.hard > 0 ? '3단계 · 도전!' : '3단계 · 극한');
+
+      const diffBrief = document.getElementById('diff-briefing-bar');
+      if (diffBrief) {
+        if (curDiff === 'hell') {
+          diffBrief.className = 'px-2.5 py-1.5 rounded-xl bg-rose-950/60 border border-rose-400/40 text-[10px] sm:text-[11px] font-bold text-rose-100 leading-snug';
+          diffBrief.textContent = '💀 [3단계 지옥] 적 체력 2.35배·예고 단축·무료 회복 삭제! 듀얼 합체 시너지와 ⚡회피 스텝이 필수예요 (골드 2배).';
+        } else if (curDiff === 'hard') {
+          diffBrief.className = 'px-2.5 py-1.5 rounded-xl bg-amber-950/55 border border-amber-400/35 text-[10px] sm:text-[11px] font-bold text-amber-100 leading-snug';
+          diffBrief.textContent = '🔥 [2단계 하드] 적 체력 1.55배·양방향 협공·보스 결계 수축 작동! 연구소 강화와 초월 진화로 돌파하세요 (골드 1.45배).';
+        } else {
+          diffBrief.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-950/55 border border-emerald-400/30 text-[10px] sm:text-[11px] font-bold text-emerald-100 leading-snug';
+          diffBrief.textContent = '⚔️ [1단계 노말] 입문·표준 밸런스! 자동 체력재생과 보스 회복템이 지원되어 무기 진화 조합을 익히기 좋아요.';
+        }
+      }
 
       const heroesEl = document.getElementById('tab-heroes');
       heroesEl.innerHTML = '';
@@ -5639,10 +5922,24 @@
 
       if (isVictory) {
         SFX.levelUp();
+        if (!saveData.stageClears) saveData.stageClears = { normal: 0, hard: 0, hell: 0 };
+        const clearedDiff = saveData.difficulty || 'normal';
+        saveData.stageClears[clearedDiff] = (saveData.stageClears[clearedDiff] || 0) + 1;
+        let nextStageNotice = '토스 게임센터 리더보드에 클리어 기록이 등록됐어요.';
+        if (clearedDiff === 'normal') {
+          saveData.difficulty = 'hard';
+          nextStageNotice = '🎉 1단계 노말 클리어! 대기실에서 다음 단계 [🔥 하드] 모드가 자동 선택됐어요.';
+        } else if (clearedDiff === 'hard') {
+          saveData.difficulty = 'hell';
+          nextStageNotice = '🔥 2단계 하드 클리어! 대기실에서 최종 단계 [💀 지옥] 모드가 자동 선택됐어요.';
+        } else {
+          nextStageNotice = '👑 3단계 지옥 난이도까지 완전 제패! 동네 최강의 생존자예요!';
+        }
+        persistSave();
         badgeEl.className = 'inline-block px-3 py-0.5 rounded-full bg-amber-400/25 text-amber-300 text-xs font-black mb-1';
-        badgeEl.textContent = '🏆 8분 출근길 완전 정복!';
+        badgeEl.textContent = clearedDiff === 'hell' ? '👑 3단계 지옥 완전 정복!' : (clearedDiff === 'hard' ? '🏆 2단계 하드 완전 정복!' : '🏆 1단계 노말 완전 정복!');
         titleEl.textContent = '모든 정각 보스를 격파했어요!';
-        subEl.textContent = '토스 게임센터 리더보드에 클리어 기록이 등록됐어요.';
+        subEl.textContent = nextStageNotice;
         revGroup.style.display = 'none';
       } else {
         badgeEl.className = 'inline-block px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-xs font-black mb-1';
@@ -5682,57 +5979,67 @@
 
     function spawnTacticalMiniWave() {
       const minNow = Math.floor(game.time / 60);
-      if (minNow < 1) {
-        // Under 1 minute: only a gentle distant column from one street approach!
-        const baseA = game.approachSector || 0;
-        for (let k = -2; k <= 2; k++) {
-          const pt = getFarSpawnPos(baseA + k * 0.11, 0.04, 2.0 + Math.abs(k) * 0.8);
-          spawnEnemy(k % 2 === 0 ? 'office' : 'student', pt.x, pt.z);
-        }
-        return;
-      }
-      const idx = minNow < 3 ? (game.wavePatternIdx % 3) : (game.wavePatternIdx % 4);
       game.wavePatternIdx++;
       const baseA = (game.approachSector || 0) + 0.85;
       const dirX = Math.cos(baseA), dirZ = Math.sin(baseA);
       const perpX = -dirZ, perpZ = dirX;
 
+      if (minNow < 1) {
+        // Minute 0: 노말은 단방향 통근 대열, 하드·지옥은 양방향 통근 협공!
+        const sides = saveData.difficulty === 'normal' ? [1] : [-1, 1];
+        for (const side of sides) {
+          createHazardLane(player.x + side * 12, player.z + side * 1.8, 26, 2.3, side > 0 ? Math.PI : 0, 2.4);
+          for (let k = -1; k <= 2; k++) {
+            const mType = saveData.difficulty === 'normal' ? (k % 2 === 0 ? 'office' : 'student') : (k === 0 ? 'sprinter' : (k === 2 ? 'bottle' : 'student'));
+            spawnEnemy(mType, player.x + side * 25.5, player.z + side * 1.8 + k * 1.45, { vx: -side * 5.8, vz: 0, dur: 3.3 });
+          }
+        }
+        return;
+      }
+
+      const idx = game.wavePatternIdx % 4;
       if (idx === 0) {
-        // Distant single-side commuter rush column
-        const side = game.wavePatternIdx % 2 === 0 ? 1 : -1;
-        createHazardLane(player.x + side * 12, player.z, 26, 2.5, side > 0 ? Math.PI : 0, 2.8);
-        for (let k = -2; k <= 2; k++) {
-          const mType = minNow < 2 ? (k === 0 ? 'sprinter' : 'office') : (k === 0 ? 'kickboard' : 'sprinter');
-          const rushSpd = minNow < 2 ? 5.2 : 6.8;
-          spawnEnemy(mType, player.x + side * 26.5, player.z + k * 1.65, { vx: -side * rushSpd, vz: 0, dur: 3.4 });
+        // Cross-intersection X-pincer rush from BOTH East & West lanes!
+        for (const side of [-1, 1]) {
+          const laneOffset = side * 2.1;
+          createHazardLane(player.x + side * 12, player.z + laneOffset, 28, 2.5, side > 0 ? Math.PI : 0, 2.5);
+          for (let k = -2; k <= 2; k++) {
+            const mType = minNow < 2 ? (Math.abs(k) <= 1 ? 'sprinter' : 'bottle') : (k === 0 ? 'lpg' : 'kickboard');
+            const rushSpd = minNow < 2 ? 6.6 : 8.2;
+            spawnEnemy(mType, player.x + side * 26.0, player.z + laneOffset + k * 1.5, { vx: -side * rushSpd, vz: 0, dur: 3.5 });
+          }
         }
       } else if (idx === 1) {
-        // Distant V-formation scooter/kickboard lane from off-screen
-        createHazardLane(player.x + dirX * 11, player.z + dirZ * 11, 28, 2.6, Math.PI - baseA, 2.8);
-        for (let k = -2; k <= 2; k++) {
-          const back = Math.abs(k) * 1.5 + 26.0;
+        // High-speed V-formation scooter & kickboard spearhead
+        createHazardLane(player.x + dirX * 11, player.z + dirZ * 11, 30, 2.8, Math.PI - baseA, 2.4);
+        for (let k = -3; k <= 3; k++) {
+          const back = Math.abs(k) * 1.35 + 25.0;
           const mType = minNow < 3 ? 'kickboard' : (Math.abs(k) <= 1 ? 'scooter' : 'kickboard');
           spawnEnemy(
             mType,
-            player.x + dirX * back + perpX * k * 1.4,
-            player.z + dirZ * back + perpZ * k * 1.4,
-            { vx: -dirX * 8.2, vz: -dirZ * 8.2, dur: 3.6 }
+            player.x + dirX * back + perpX * k * 1.35,
+            player.z + dirZ * back + perpZ * k * 1.35,
+            { vx: -dirX * 9.4, vz: -dirZ * 9.4, dur: 3.6 }
           );
         }
       } else if (idx === 2) {
-        // Wide distant marching front (never 360 encirclement!)
-        const count = minNow < 3 ? 7 : 10;
+        // 360° Subway Exit Siege Ring (forces decisive breach or dash!)
+        const count = minNow < 3 ? 10 : 14;
         for (let k = 0; k < count; k++) {
-          const u = (k / (count - 1)) - 0.5;
-          const pt = getFarSpawnPos(baseA + u * 0.9, 0.05, 2.2 + (k % 2) * 1.5);
-          const mType = minNow >= 4 && k % 4 === 0 ? 'shieldguard' : (minNow >= 2 ? 'hiker' : 'office');
+          const ringAng = (k / count) * Math.PI * 2 + game.time * 0.3;
+          const pt = getFarSpawnPos(ringAng, 0.04, 1.4);
+          const mType = minNow >= 4 && k % 3 === 0 ? 'shieldguard' : (k % 4 === 0 ? 'bottle' : (minNow >= 2 ? 'hiker' : 'sprinter'));
           spawnEnemy(mType, pt.x, pt.z);
         }
       } else {
-        // Late-game heavy demolition squad marching from far road
-        for (let k = -1; k <= 1; k++) {
-          const pt = getFarSpawnPos(baseA + k * 0.22, 0.05, 3.0);
-          spawnEnemy(k === 0 ? 'brute' : 'cart', pt.x, pt.z);
+        // 중반 이전(1~3분)에는 등산객·아주머니 분대, 4분 이후부터 중장갑 철거반 투입!
+        const span = saveData.difficulty === 'normal' ? 1 : 2;
+        for (let k = -span; k <= span; k++) {
+          const pt = getFarSpawnPos(baseA + k * 0.20, 0.05, 2.4);
+          const mType = minNow < 4
+            ? (k === 0 ? 'hiker' : 'ajumma')
+            : (k === 0 ? 'brute' : (Math.abs(k) === 1 ? 'cart' : 'lpg'));
+          spawnEnemy(mType, pt.x, pt.z);
         }
       }
     }
@@ -5741,7 +6048,19 @@
       const bossRunId = game.runId;
       const bossAliveOk = () => e.hp > 0 && game.runId === bossRunId && game.mode === 'playing' && !game.paused && player.hp > 0;
       e.skillCycle++;
-      const enraged = e.hp < e.maxHp * 0.55;
+      const enrageThresh = saveData.difficulty === 'hell' ? 0.70 : (saveData.difficulty === 'hard' ? 0.55 : 0.40);
+      const enraged = e.hp < e.maxHp * enrageThresh;
+      // 난이도별 보스 호위 증원 수 차등 (노말 2 / 하드 3 / 지옥 5)
+      if (e.skillCycle % 3 === 0 && enemies.length < 340) {
+        const minNow = Math.floor(game.time / 60);
+        const addKind = minNow >= 5 ? 'shieldguard' : (minNow >= 3 ? 'scooter' : (minNow >= 1 ? 'kickboard' : 'student'));
+        const escortCnt = saveData.difficulty === 'hell' ? 5 : (saveData.difficulty === 'hard' ? 3 : 2);
+        for (let s = 0; s < escortCnt; s++) {
+          const a = (s / 4) * Math.PI * 2 + game.time;
+          const pt = getFarSpawnPos(a, 0.08, 0.8);
+          spawnEnemy(addKind, pt.x, pt.z);
+        }
+      }
       const dx = player.x - e.x, dz = player.z - e.z;
       const dl = Math.max(0.1, distToPlayer);
       const ang = Math.atan2(dz, dx);
@@ -5758,7 +6077,7 @@
               if (!bossAliveOk()) return;
               for (let k = 0; k < 9; k++) {
                 const a = ang + (k / 9) * Math.PI * 2 + wv * 0.34;
-                spawnBossBullet(e.x, e.z, Math.cos(a) * 7.5, Math.sin(a) * 7.5, 22, { sheet: 'wep_evo', c: 2, r: 2 }, 1.1);
+                spawnBossBullet(e.x, e.z, Math.cos(a) * 5.3, Math.sin(a) * 5.3, 22, { sheet: 'wep_evo', c: 2, r: 2 }, 1.1);
               }
             }, wv * 360);
           }
@@ -5795,7 +6114,7 @@
           pushBossCallout(e, '따끈한 폭탄 배달이요!!');
           for (let k = -2; k <= 2; k++) {
             const a = ang + k * 0.28;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 9.2, Math.sin(a) * 9.2, 26, { sheet: 'wep_base', c: 3, r: 2 }, 1.2);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 6.2, Math.sin(a) * 6.2, 26, { sheet: 'wep_base', c: 3, r: 2 }, 1.2);
           }
         }
       } else if (e.typeKey === 'voltboss') {
@@ -5812,7 +6131,7 @@
           pushBossCallout(e, '과전류 유도 구체!!');
           for (let k = 0; k < 8; k++) {
             const a = ang + (k / 8) * Math.PI * 2;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 8.2, Math.sin(a) * 8.2, 30, { sheet: 'wep_evo', c: 3, r: 0 }, 1.2, 1.15);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 5.6, Math.sin(a) * 5.6, 30, { sheet: 'wep_evo', c: 3, r: 0 }, 1.2, 0.80);
           }
         } else {
           e.patternName = '🌩️ 변압기 과부하 낙뢰밭';
@@ -5850,7 +6169,7 @@
           pushBossCallout(e, '재개발 철거 개시!!');
           for (let k = 0; k < 12; k++) {
             const a = (k / 12) * Math.PI * 2;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 38, { sheet: 'wep_evo', c: 2, r: 3 }, 1.35, 1.35);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 5.8, Math.sin(a) * 5.8, 38, { sheet: 'wep_evo', c: 2, r: 3 }, 1.35, 0.92);
           }
         } else if (pat === 2) {
           e.patternName = '🪨 연쇄 지반 붕괴 싱크홀';
@@ -5883,7 +6202,7 @@
           pushBossCallout(e, '분류 라인 풀가동!!');
           for (let k = 0; k < 8; k++) {
             const a = ang + (k / 8) * Math.PI * 2;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 7.6, Math.sin(a) * 7.6, 22, { sheet: 'wep_evo', c: 3, r: 3 }, 1.18, 0.85);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 5.3, Math.sin(a) * 5.3, 22, { sheet: 'wep_evo', c: 3, r: 3 }, 1.18, 0.60);
           }
         } else if (pat === 3) {
           e.patternName = '⚡ 새벽배송 2단 돌진';
@@ -5923,8 +6242,8 @@
           pushBossCallout(e, '3대 1000 나선 덤벨!!');
           for (let k = 0; k < 10; k++) {
             const a = ang + (k / 10) * Math.PI * 2;
-            const dir = k % 2 === 0 ? 1.1 : -1.1;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 8.0, Math.sin(a) * 8.0, 24, { sheet: 'wep_evo', c: 2, r: 3 }, 1.22, dir);
+            const dir = k % 2 === 0 ? 0.78 : -0.78;
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 5.5, Math.sin(a) * 5.5, 24, { sheet: 'wep_evo', c: 2, r: 3 }, 1.22, dir);
           }
         } else if (pat === 3) {
           e.patternName = '🎯 케틀벨 5갈래 샷건';
@@ -5932,7 +6251,7 @@
           for (let k = -2; k <= 2; k++) {
             const a = ang + k * 0.24;
             spawnLaserBeam(e.x, e.z, e.x + Math.cos(a) * 11, e.z + Math.sin(a) * 11, 0.35, 0xf87171, 0.45);
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 10.5, Math.sin(a) * 10.5, 26, { sheet: 'wep_evo', c: 2, r: 3 }, 1.28);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 6.8, Math.sin(a) * 6.8, 26, { sheet: 'wep_evo', c: 2, r: 3 }, 1.28);
           }
         } else {
           e.patternName = '🦘 3연속 점프 찍기';
@@ -5947,7 +6266,7 @@
           pushBossCallout(e, '막내야 소맥 풍차 받아라!!');
           for (let k = 0; k < 12; k++) {
             const a = ang + (k / 12) * Math.PI * 2;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 7.4, Math.sin(a) * 7.4, 25, { sheet: 'wep_base', c: 3, r: 3 }, 1.18, 0.95);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 5.2, Math.sin(a) * 5.2, 25, { sheet: 'wep_base', c: 3, r: 3 }, 1.18, 0.66);
           }
         } else if (pat === 2) {
           e.patternName = '💳 법인카드 십자 레이저';
@@ -5972,7 +6291,7 @@
               spawnShockRing(e.x, e.z, 0.8, 5.5, 0.35, 0xe879f9);
               for (let k = 0; k < 8; k++) {
                 const a = (k / 8) * Math.PI * 2 + wv * 0.39;
-                spawnBossBullet(e.x, e.z, Math.cos(a) * 8.6, Math.sin(a) * 8.6, 24, { sheet: 'passives', c: 2, r: 2 }, 1.15);
+                spawnBossBullet(e.x, e.z, Math.cos(a) * 5.8, Math.sin(a) * 5.8, 24, { sheet: 'passives', c: 2, r: 2 }, 1.15);
               }
             }, wv * 380);
           }
@@ -6002,7 +6321,7 @@
               if (!bossAliveOk()) return;
               for (let k = 0; k < 8; k++) {
                 const a = ang + (k / 8) * Math.PI * 2 + wv * (Math.PI / 8);
-                spawnBossBullet(e.x, e.z, Math.cos(a) * 9.0, Math.sin(a) * 9.0, 28, { sheet: 'wep_base', c: 3, r: 0 }, 1.2);
+                spawnBossBullet(e.x, e.z, Math.cos(a) * 6.0, Math.sin(a) * 6.0, 28, { sheet: 'wep_base', c: 3, r: 0 }, 1.2);
               }
             }, wv * 340);
           }
@@ -6038,7 +6357,7 @@
             setTimeout(() => {
               if (!bossAliveOk()) return;
               const a = ang + k * 0.19;
-              spawnBossBullet(e.x, e.z, Math.cos(a) * 10.2, Math.sin(a) * 10.2, 32, { sheet: 'wep_evo', c: 1, r: 2 }, 1.32);
+              spawnBossBullet(e.x, e.z, Math.cos(a) * 6.6, Math.sin(a) * 6.6, 32, { sheet: 'wep_evo', c: 1, r: 2 }, 1.32);
             }, (k + 4) * 70);
           }
         } else if (pat === 3) {
@@ -6056,13 +6375,15 @@
           e.vz = (dz / dl) * (enraged ? 13.4 : 11.4);
           e.chargeTimer = 0.75;
           createHazardLane((e.x + player.x) * 0.5, (e.z + player.z) * 0.5, 15, 2.8, -ang, 0.75);
-          const cnt = enraged ? 12 : 8;
+          const cnt = enraged ? 14 : 10;
           for (let k = 0; k < cnt; k++) {
             const a = (k / cnt) * Math.PI * 2;
-            spawnBossBullet(e.x, e.z, Math.cos(a) * 8.8, Math.sin(a) * 8.8, 32, { sheet: 'wep_evo', c: 1, r: 2 }, 1.3, enraged ? 0.9 : 0);
+            spawnBossBullet(e.x, e.z, Math.cos(a) * 6.2, Math.sin(a) * 6.2, 34, { sheet: 'wep_evo', c: 1, r: 2 }, 1.3, enraged ? 0.72 : 0.32);
           }
         }
       }
+      const cdCompress = saveData.difficulty === 'hell' ? 0.74 : (saveData.difficulty === 'hard' ? 0.85 : 1.00);
+      e.skillTimer = Math.max(1.30, e.skillTimer * cdCompress);
     }
 
     let lastTS = performance.now();
@@ -6387,19 +6708,68 @@
       game.speedBoostTimer = Math.max(0, (game.speedBoostTimer || 0) - dt);
       game.overdriveTimer = Math.max(0, (game.overdriveTimer || 0) - dt);
 
-      if (mv.mag > 0.05) {
-        player.x += mv.x * st.spd * mv.mag * dt;
-        player.z += mv.z * st.spd * mv.mag * dt;
+      if (player.dashCd > 0) player.dashCd = Math.max(0, player.dashCd - dt);
+      if (player.dashIframe > 0) player.dashIframe = Math.max(0, player.dashIframe - dt);
+
+      if (player.dashBurstTimer > 0) {
+        player.dashBurstTimer = Math.max(0, player.dashBurstTimer - dt);
+        const dashSpd = st.spd * 2.85;
+        player.x += player.dashDirX * dashSpd * dt;
+        player.z += player.dashDirZ * dashSpd * dt;
+        player.walkPhase += dt * 22;
+        player.momentum = 1.0;
+        if (Math.random() < 0.65) {
+          const hCell = player.hero.runCell || player.hero.cell;
+          spawnAfterimage(player.x, player.z, 'heroes', hCell[0], hCell[1], 2.55, 2.85, player.facingLeft, 0x38bdf8, 0, 0.18);
+        }
+      } else if (mv.mag > 0.05) {
+        player.velX = mv.x * st.spd * mv.mag;
+        player.velZ = mv.z * st.spd * mv.mag;
+        player.x += player.velX * dt;
+        player.z += player.velZ * dt;
         player.aimAngle = Math.atan2(mv.z, mv.x);
         if (Math.abs(mv.x) > 0.08) player.facingLeft = mv.x < 0;
         player.walkPhase += dt * 13 * mv.mag;
+        player.idleCampTimer = Math.max(0, (player.idleCampTimer || 0) - dt * 2.4);
         player.momentum = Math.min(1.0, (player.momentum || 0) + dt * 0.42 * mv.mag);
         if ((player.momentum >= 0.65 || game.speedBoostTimer > 0) && Math.random() < 0.28) {
           spawnParticles(player.x, player.z, game.overdriveTimer > 0 ? 0xfbbf24 : 0x38bdf8, 1, 2.0);
         }
       } else {
+        player.velX = 0;
+        player.velZ = 0;
         player.walkPhase *= 0.85;
         player.momentum = Math.max(0, (player.momentum || 0) - dt * 0.52);
+        if (game.mode === 'playing' && saveData.difficulty !== 'normal') {
+          player.idleCampTimer = (player.idleCampTimer || 0) + dt;
+          const campLimit = saveData.difficulty === 'hell' ? 2.3 : 4.0;
+          if (player.idleCampTimer >= campLimit) {
+            player.idleCampTimer = campLimit - 1.65;
+            spawnDangerCircle(player.x, player.z, 2.20, 0.88, 22, 'shock');
+            showToastBanner('🚨 정체 구역 단속 폭격!', '하드·지옥에서는 오래 멈춰 있으면 단속 낙뢰가 떨어져요!', 'border-rose-400');
+          }
+        }
+      }
+
+      if (game.mode === 'playing') {
+        const dBtn = document.getElementById('btn-dash');
+        const dFill = document.getElementById('dash-cd-fill');
+        const dLbl = document.getElementById('dash-label');
+        const dSub = document.getElementById('dash-sub');
+        if (dBtn && dFill && dLbl && dSub) {
+          if (player.dashCd <= 0.02) {
+            dBtn.className = 'dash-btn-ready w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl flex flex-col items-center justify-center gap-0.5 active:scale-90 transition relative overflow-hidden';
+            dFill.style.height = '0%';
+            dLbl.textContent = '회피 스텝';
+            dSub.textContent = 'READY';
+          } else {
+            dBtn.className = 'dash-btn-cd w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition relative overflow-hidden opacity-85';
+            const pct = Math.min(100, Math.round((player.dashCd / st.dashMaxCd) * 100));
+            dFill.style.height = `${pct}%`;
+            dLbl.textContent = `${player.dashCd.toFixed(1)}s`;
+            dSub.textContent = '충전중';
+          }
+        }
       }
 
       for (let i = 0; i < staticColliders.length; i++) {
@@ -6423,38 +6793,21 @@
         for (let i = 0; i < convenienceStores.length; i++) {
           const cs = convenienceStores[i];
           const readyAt = game.storeCooldowns[cs.key] || 0;
-          if (game.time >= readyAt && Math.hypot(player.x - cs.x, player.z - cs.z) < 3.5) {
-            game.storeCooldowns[cs.key] = game.time + 75;
-            const heal = Math.max(8, Math.round(player.maxHp * 0.14));
+          if (game.time >= readyAt && Math.hypot(player.x - cs.x, player.z - cs.z) < 3.4) {
+            const restockSec = saveData.difficulty === 'normal' ? 85 : (saveData.difficulty === 'hard' ? 105 : 120);
+            game.storeCooldowns[cs.key] = game.time + restockSec;
+            const pct = saveData.difficulty === 'normal' ? 0.15 : (saveData.difficulty === 'hard' ? 0.10 : 0.06);
+            const heal = Math.max(6, Math.round(player.maxHp * pct));
             player.hp = Math.min(player.maxHp, player.hp + heal);
             SFX.levelUp();
             pushDamageNumber(player.x, player.z + 0.4, heal, true, '#34d399');
-            showToastBanner('🏪 편의점 긴급 삼각김밥 보급!', `체력 +${heal} 회복! (이 지점 75초 뒤 재입고)`, 'border-emerald-400');
+            showToastBanner('🏪 편의점 긴급 삼각김밥 보급!', `체력 +${heal} 회복! (이 지점 ${restockSec}초 뒤 재입고)`, 'border-emerald-400');
             break;
           }
         }
       }
 
-      // Anti-Camping Stationary Detection & Mortar Warning (paused while inside an active Quest Capture Ring!)
-      if (game.mode === 'playing') {
-        const fm = game.fieldMission;
-        const inQuestHoldZone = fm && fm.type !== 'bounty_hunt' && Math.hypot(player.x - fm.tx, player.z - fm.tz) <= fm.radius + 0.4;
-        const movedFromAnchor = Math.hypot(player.x - (player.campAnchorX || 0), player.z - (player.campAnchorZ || 0));
-        if (movedFromAnchor > 2.85 || inQuestHoldZone) {
-          player.campAnchorX = player.x;
-          player.campAnchorZ = player.z;
-          player.campTimer = Math.max(0, (player.campTimer || 0) - dt * 2.4);
-        } else {
-          player.campTimer = (player.campTimer || 0) + dt;
-          player.campStrikeCd = Math.max(0, (player.campStrikeCd || 0) - dt);
-          if (game.time >= 45.0 && player.campTimer >= 4.2 && player.campStrikeCd <= 0) {
-            player.campStrikeCd = 1.65;
-            spawnDangerCircle(player.x, player.z, 2.35, 0.82, 22, 'parcel');
-            const offA = Math.random() * Math.PI * 2;
-            spawnDangerCircle(player.x + Math.cos(offA) * 1.9, player.z + Math.sin(offA) * 1.9, 2.0, 0.98, 20, 'fire');
-          }
-        }
-      }
+      // Stationary bombardment removed for comfortable free positioning & strategic kiting
 
       player.invuln = Math.max(0, player.invuln - dt);
       player.flash = Math.max(0, player.flash - dt * 10);
@@ -6531,22 +6884,65 @@
           game.approachSector = ((game.approachSector || 0) + (0.85 + Math.random() * 0.9)) % (Math.PI * 2);
         }
 
+        if ((game.midAmbushIdx || 0) < MID_MINUTE_AMBUSHES.length && game.time >= MID_MINUTE_AMBUSHES[game.midAmbushIdx].time) {
+          const amb = MID_MINUTE_AMBUSHES[game.midAmbushIdx];
+          game.midAmbushIdx++;
+          const ambAng = (game.approachSector || 0) + Math.PI * 0.65;
+          const isNorm = saveData.difficulty === 'normal';
+          const isHellAmb = saveData.difficulty === 'hell';
+          const flanks = isNorm ? [0] : [0, Math.PI];
+          const countRatio = isNorm ? 0.55 : (isHellAmb ? 0.80 : 0.62);
+          const leaderHpMult = isNorm ? 1.8 : (isHellAmb ? 2.8 : 2.3);
+          for (const flankOffset of flanks) {
+            const fAng = ambAng + flankOffset;
+            createHazardLane(player.x + Math.cos(fAng) * 11, player.z + Math.sin(fAng) * 11, 28, 3.0, -fAng, 2.8);
+            const leadPt = getFarSpawnPos(fAng, 0.05, 1.0);
+            const leader = spawnEnemy(amb.leader, leadPt.x, leadPt.z);
+            if (leader) {
+              leader.hp = Math.round(leader.hp * leaderHpMult);
+              leader.maxHp = leader.hp;
+              leader.ambushLeader = flankOffset === 0;
+              leader.baseW *= 1.18;
+              leader.baseH *= 1.18;
+            }
+            const halfCnt = Math.max(3, Math.ceil(amb.count * countRatio));
+            for (let k = 0; k < halfCnt; k++) {
+              const pt = getFarSpawnPos(fAng + ((k / halfCnt) - 0.5) * 0.58, 0.08, 2.0 + (k % 3) * 1.2);
+              spawnEnemy(amb.escort, pt.x, pt.z);
+            }
+          }
+          SFX.subwayChime();
+          showToastBanner(
+            amb.title,
+            isNorm ? '전방 돌격 대열 출현! 리더를 처치하면 대량 경험치·회복템을 드롭해요!' : '양방향 협공 경보! 포위되기 전에 한쪽 전선을 먼저 뚫으세요!',
+            isNorm ? 'border-amber-400' : 'border-rose-400'
+          );
+        }
+
         game.wavePatternTimer -= dt;
         if (game.wavePatternTimer <= 0) {
-          game.wavePatternTimer = Math.max(11.5, 22.0 - Math.floor(game.time / 60) * 1.3);
+          const minIdx = Math.floor(game.time / 60);
+          const baseIntv = saveData.difficulty === 'normal' ? 15.8 : (saveData.difficulty === 'hard' ? 12.2 : 10.2);
+          const minFloor = saveData.difficulty === 'normal' ? 9.2 : (saveData.difficulty === 'hard' ? 6.8 : 5.2);
+          game.wavePatternTimer = Math.max(minFloor, baseIntv - minIdx * 0.72);
           spawnTacticalMiniWave();
         }
       }
 
       if (game.bossArena) {
         game.bossArena.timer -= dt;
-        game.bossArena.mesh.rotation.y += dt * 0.65;
+        const shrinkSpd = game.bossArena.shrinkRate !== undefined ? game.bossArena.shrinkRate : 0.10;
+        const minArenaR = game.bossArena.minR || 15.5;
+        game.bossArena.r = Math.max(minArenaR, game.bossArena.r - dt * shrinkSpd);
+        game.bossArena.mesh.scale.set(game.bossArena.r * 2.08, 1, game.bossArena.r * 2.08);
+        game.bossArena.mesh.rotation.y += dt * 0.85;
         const outDist = Math.hypot(player.x - game.bossArena.x, player.z - game.bossArena.z);
         if (outDist > game.bossArena.r && game.mode === 'playing') {
           game.bossArena.zapTick -= dt;
           if (game.bossArena.zapTick <= 0) {
-            game.bossArena.zapTick = 0.75;
-            hurtPlayer(Math.max(8, Math.round(player.maxHp * 0.10)), st);
+            game.bossArena.zapTick = 0.60;
+            const zapPct = saveData.difficulty === 'normal' ? 0.08 : (saveData.difficulty === 'hard' ? 0.12 : 0.16);
+            hurtPlayer(Math.max(8, Math.round(player.maxHp * zapPct)), st);
             if (game.paused) return;
           }
         }
@@ -6662,7 +7058,7 @@
       const curTier = getCurrentMinuteTier();
       const df = getDifficultyFactor();
       // Gentle opening 12s ramp within Minute 0, then strict 1-minute step rates!
-      const openRamp = game.time < 12 ? (0.55 + (game.time / 12) * 0.45) : 1.0;
+      const openRamp = game.time < 4 ? (0.85 + (game.time / 4) * 0.15) : 1.0;
       const spawnRate = curTier.rate * openRamp * df.density;
       game.spawnAcc += dt * spawnRate;
       while (game.spawnAcc >= 1) {
@@ -7011,7 +7407,7 @@
           const col = dc.kind === 'shock' ? 0x38bdf8 : (dc.kind === 'slam' ? 0xfbbf24 : 0xf97316);
           spawnShockRing(dc.x, dc.z, 0.4, dc.r * 1.15, 0.28, col);
           spawnParticles(dc.x, dc.z, col, 14, 7.5);
-          if (Math.hypot(player.x - dc.x, player.z - dc.z) <= dc.r + 0.35 && player.invuln <= 0) {
+          if (Math.hypot(player.x - dc.x, player.z - dc.z) <= dc.r + 0.35 && (player.invuln <= 0 || player.dashIframe > 0)) {
             hurtPlayer(dc.dmg, st);
             if (game.paused) return;
           }
@@ -7047,7 +7443,7 @@
         eb.mesh.rotation.z += dt * 12;
         eb.mesh.renderOrder = Math.floor(1000 + eb.z * 10);
 
-        if (Math.hypot(player.x - eb.x, player.z - eb.z) < eb.r + 0.45 && player.invuln <= 0) {
+        if (Math.hypot(player.x - eb.x, player.z - eb.z) < eb.r + 0.45 && (player.invuln <= 0 || player.dashIframe > 0)) {
           entityGroup.remove(eb.mesh);
           enemyBullets.splice(i, 1);
           hurtPlayer(eb.dmg, st);
@@ -7114,18 +7510,18 @@
         e.speedBuffTimer = Math.max(0, (e.speedBuffTimer || 0) - dt);
         e.dmgTextCd = Math.max(0, (e.dmgTextCd || 0) - dt);
         if (e.typeKey === 'hazmat' && e.hp < e.maxHp) {
-          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.035 * dt);
+          e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.055 * dt);
         }
-        const slowFactor = (e.slowTimer > 0 ? 0.58 : 1.0) * (e.speedBuffTimer > 0 ? 1.26 : 1.0);
+        const slowFactor = (e.slowTimer > 0 ? 0.62 : 1.0) * (e.speedBuffTimer > 0 ? 1.38 : 1.0);
 
         if (e.stun <= 0) {
           if (e.aimLockTimer > 0) {
             e.aimLockTimer -= dt;
             if (e.aimLockTimer <= 0 && e.typeKey === 'kickboard') {
-              e.vx = e.aimDirX * 11.2;
-              e.vz = e.aimDirZ * 11.2;
-              e.chargeTimer = 0.56;
-              spawnShockRing(e.x, e.z, 0.3, 1.5, 0.18, 0xf97316);
+              e.vx = e.aimDirX * 13.8;
+              e.vz = e.aimDirZ * 13.8;
+              e.chargeTimer = 0.58;
+              spawnShockRing(e.x, e.z, 0.3, 1.7, 0.18, 0xf97316);
             }
           } else if (e.chargeTimer > 0) {
             e.chargeTimer -= dt;
@@ -7152,9 +7548,9 @@
               e.x += (mx / ml) * e.spd * slowFactor * dt;
               e.z += (mz / ml) * e.spd * slowFactor * dt;
               e.vx = mx;
-              if (e.aiTimer <= 0 && distToPlayer < 14.5 && enemyBullets.length < 34) {
-                e.aiTimer = 1.95;
-                spawnBossBullet(e.x, e.z, nx * 9.6, nz * 9.6, Math.round(e.dmg * 1.05), { sheet: 'passives', c: 1, r: 1 }, 0.95, 0, 2.5);
+              if (e.aiTimer <= 0 && distToPlayer < 14.5 && enemyBullets.length < 30) {
+                e.aiTimer = 2.20;
+                spawnBossBullet(e.x, e.z, nx * 5.6, nz * 5.6, Math.round(e.dmg * 1.05), { sheet: 'passives', c: 1, r: 1 }, 0.95, 0, 3.2);
               }
             } else if (e.typeKey === 'bottle') {
               if (distToPlayer > 8.2) {
@@ -7165,9 +7561,18 @@
                 e.z -= nz * e.spd * 0.72 * dt;
               }
               e.vx = dx;
-              if (e.aiTimer <= 0 && distToPlayer < 12.8 && enemyBullets.length < 34) {
-                e.aiTimer = 2.15;
-                spawnBossBullet(e.x, e.z, nx * 9.2, nz * 9.2, Math.round(e.dmg * 1.0), { sheet: 'wep_base', c: 2, r: 2 }, 0.88, 0, 2.4);
+              if (e.aiTimer <= 0 && distToPlayer < 13.5 && enemyBullets.length < 38) {
+                e.aiTimer = 1.80;
+                const leadT = Math.min(0.45, distToPlayer / 13.0);
+                const lx = (player.x + (player.velX || 0) * leadT * 0.25) - e.x;
+                const lz = (player.z + (player.velZ || 0) * leadT * 0.25) - e.z;
+                const baseAim = Math.atan2(lz, lx);
+                const twin = game.time >= 120;
+                const offsets = twin ? [-0.14, 0.14] : [0];
+                offsets.forEach(off => {
+                  const a = baseAim + off;
+                  spawnBossBullet(e.x, e.z, Math.cos(a) * 5.4, Math.sin(a) * 5.4, Math.round(e.dmg * 1.08), { sheet: 'wep_base', c: 2, r: 2 }, 0.90, 0, 3.2);
+                });
               }
             } else if (e.typeKey === 'karaoke') {
               e.x += nx * e.spd * slowFactor * dt;
@@ -7191,12 +7596,12 @@
               e.x += (mx / ml) * e.spd * slowFactor * dt;
               e.z += (mz / ml) * e.spd * slowFactor * dt;
               e.vx = mx;
-            } else if (e.typeKey === 'kickboard' && e.aiTimer <= 0 && distToPlayer < 11.8 && distToPlayer > 2.6) {
-              e.aiTimer = 2.65;
-              e.aimLockTimer = 0.50;
+            } else if (e.typeKey === 'kickboard' && e.aiTimer <= 0 && distToPlayer < 12.8 && distToPlayer > 2.4) {
+              e.aiTimer = 2.05;
+              e.aimLockTimer = 0.38;
               e.aimDirX = nx;
               e.aimDirZ = nz;
-              spawnLaserBeam(e.x, e.z, e.x + nx * 13.5, e.z + nz * 13.5, 0.34, 0xef4444, 0.50);
+              spawnLaserBeam(e.x, e.z, e.x + nx * 14.5, e.z + nz * 14.5, 0.38, 0xef4444, 0.38);
             } else if (e.typeKey === 'scooter') {
               const strafe = distToPlayer < 6.5 ? 0.85 : 0.38;
               const mx = nx * (1 - strafe * 0.55) - nz * strafe;
@@ -7204,14 +7609,17 @@
               e.x += mx * e.spd * slowFactor * dt;
               e.z += mz * e.spd * slowFactor * dt;
               e.vx = mx;
-              if (e.aiTimer <= 0 && distToPlayer < 11.2 && dangerCircles.length < 14) {
-                e.aiTimer = 2.95;
-                spawnDangerCircle(player.x, player.z, 2.05, 0.92, 20, 'parcel');
+              if (e.aiTimer <= 0 && distToPlayer < 11.0 && dangerCircles.length < 9) {
+                e.aiTimer = 3.30;
+                const predX = player.x + (player.velX || 0) * 0.52;
+                const predZ = player.z + (player.velZ || 0) * 0.52;
+                spawnDangerCircle(predX, predZ, 2.0, 0.95, 17, 'parcel');
               }
-            } else if (e.typeKey === 'brute' && e.aiTimer <= 0 && distToPlayer < 3.9 && dangerCircles.length < 10) {
-              e.aiTimer = 3.8;
-              e.aimLockTimer = 0.68;
-              spawnDangerCircle(player.x, player.z, 2.3, 0.85, 22, 'slam');
+            } else if (e.typeKey === 'brute' && e.aiTimer <= 0 && distToPlayer < 4.6 && dangerCircles.length < 12) {
+              e.aiTimer = 2.95;
+              e.aimLockTimer = 0.52;
+              spawnDangerCircle(player.x, player.z, 2.45, 0.72, 26, 'slam');
+              spawnDangerCircle(player.x + (player.velX || nx * 3) * 0.45, player.z + (player.velZ || nz * 3) * 0.45, 2.0, 0.86, 24, 'slam');
             } else {
               if (!e.boss && e.aiTimer <= 0 && distToPlayer < 9.0 && Math.random() < 0.25) {
                 e.aiTimer = 4.5;
@@ -7494,15 +7902,57 @@
       }
     }
 
+    function triggerEmergencyDash() {
+      if (game.mode !== 'playing' || game.paused || player.hp <= 0) return;
+      const st = computeStats();
+      if (player.dashCd > 0.02) return;
+      const mv = getMoveVector();
+      const ang = mv.mag > 0.05 ? Math.atan2(mv.z, mv.x) : player.aimAngle;
+      player.dashDirX = Math.cos(ang);
+      player.dashDirZ = Math.sin(ang);
+      if (Math.abs(player.dashDirX) > 0.08) player.facingLeft = player.dashDirX < 0;
+      player.dashCd = st.dashMaxCd;
+      player.dashBurstTimer = 0.21;
+      player.dashIframe = 0.38;
+      player.invuln = Math.max(player.invuln, 0.36);
+      SFX.batSwing();
+      spawnShockRing(player.x, player.z, 0.5, 3.4, 0.24, 0x38bdf8);
+      spawnParticles(player.x, player.z, 0x67e8f9, 10, 6.5);
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        if (!e || e.hp <= 0 || e.boss) continue;
+        const dx = e.x - player.x, dz = e.z - player.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 3.1 && d > 0.001) {
+          e.x += (dx / d) * 1.35;
+          e.z += (dz / d) * 1.35;
+          e.stun = Math.max(e.stun || 0, 0.22);
+        }
+      }
+    }
+
+    function triggerPerfectDodgeCounter() {
+      player.dashIframe = 0;
+      player.dashCd = Math.max(0, player.dashCd - 2.0);
+      game.overdriveTimer = Math.max(game.overdriveTimer || 0, 3.0);
+      SFX.levelUp();
+      spawnShockRing(player.x, player.z, 0.6, 4.8, 0.30, 0xfde047);
+      pushDamageNumber(player.x, player.z + 0.45, '⚡칼회피!', true, '#fde047');
+    }
+
     function hurtPlayer(rawDmg, st) {
       if (game.qaGodMode && game.mode === 'playing') {
         player.invuln = 0.25;
         pushDamageNumber(player.x, player.z + 0.3, '무적', false, '#34d399');
         return;
       }
-      const taken = Math.max(3, Math.round(rawDmg - st.armor));
+      if (player.dashIframe > 0) {
+        triggerPerfectDodgeCounter();
+        return;
+      }
+      const taken = Math.max(4, Math.round(rawDmg - st.armor));
       player.hp = Math.max(0, player.hp - taken);
-      player.invuln = 0.32;
+      player.invuln = 0.30;
       player.flash = 1.0;
       game.shake = Math.max(game.shake, 0.35);
       game.screenRimColor = 'rgba(239, 68, 68, 0.55)';
@@ -7535,9 +7985,9 @@
         if (!e || e.hp <= 0) continue;
         const dx = e.x - player.x, dz = e.z - player.z;
         const d = Math.hypot(dx, dz);
-        if (!e.boss && d < 1.8 && d > 0.001) {
-          e.x += (dx / d) * 0.42;
-          e.z += (dz / d) * 0.42;
+        if (!e.boss && d < 1.9 && d > 0.001) {
+          e.x += (dx / d) * 0.35;
+          e.z += (dz / d) * 0.35;
         }
         if (st.thorns > 0 && d < 2.8 + e.r) {
           damageEnemy(e, st.thorns * st.dmgMult, 0, 0, 0.2, 0);
@@ -7602,26 +8052,7 @@
       fxCtx.fillStyle = (game.overdriveTimer || 0) > 0 ? '#fbbf24' : (momRatio >= 0.65 ? '#22d3ee' : '#64748b');
       fxCtx.fillRect(pScr.x - barW / 2, pScr.y + barH + 1, barW * momRatio, 2.2);
 
-      if ((player.campTimer || 0) >= 1.55) {
-        const campPct = Math.min(1, (player.campTimer - 1.55) / 1.45);
-        fxCtx.save();
-        fxCtx.strokeStyle = campPct >= 0.95 ? 'rgba(239, 68, 68, 0.92)' : 'rgba(251, 146, 60, 0.85)';
-        fxCtx.lineWidth = 2.5;
-        fxCtx.setLineDash([6, 4]);
-        fxCtx.beginPath();
-        fxCtx.ellipse(pScr.x, pScr.y - 14, 34 + campPct * 14, 19 + campPct * 8, 0, 0, Math.PI * 2);
-        fxCtx.stroke();
-        fxCtx.setLineDash([]);
-        fxCtx.font = '900 11px "Noto Sans KR", sans-serif';
-        fxCtx.textAlign = 'center';
-        fxCtx.strokeStyle = 'rgba(2, 6, 23, 0.95)';
-        fxCtx.lineWidth = 3;
-        const warnTxt = campPct >= 0.95 ? '🚨 정지 폭격 낙하 중! 이동!' : '⚠️ 정지 표적 포착! 움직이세요!';
-        fxCtx.strokeText(warnTxt, pScr.x, pScr.y - 78);
-        fxCtx.fillStyle = campPct >= 0.95 ? '#fda4af' : '#fde047';
-        fxCtx.fillText(warnTxt, pScr.x, pScr.y - 78);
-        fxCtx.restore();
-      }
+
 
       // 1.5 Active Street Quest World Progress Ring & Tactical Compass Arrow!
       if (game.fieldMission) {
@@ -7973,12 +8404,14 @@
       });
     });
 
-    document.getElementById('btn-diff-casual').addEventListener('click', () => {
+    document.getElementById('btn-dash').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
       unlockAudioOnce();
-      saveData.difficulty = 'casual';
-      persistSave();
-      renderLobby();
-      showToastBanner('🌱 입문 출근길 모드 적용', '적 체력·피해량이 완화되고 체력 회복이 보강돼요!', 'border-emerald-400');
+      triggerEmergencyDash();
+    });
+    document.getElementById('btn-dash').addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerEmergencyDash();
     });
 
     document.getElementById('btn-diff-normal').addEventListener('click', () => {
@@ -7986,6 +8419,15 @@
       saveData.difficulty = 'normal';
       persistSave();
       renderLobby();
+      showToastBanner('⚔️ 1단계 노말 선택', '표준 기본 밸런스! 체력 재생과 회복 보급이 지원돼요 (골드 x1.0).', 'border-emerald-400');
+    });
+
+    document.getElementById('btn-diff-hard').addEventListener('click', () => {
+      unlockAudioOnce();
+      saveData.difficulty = 'hard';
+      persistSave();
+      renderLobby();
+      showToastBanner('🔥 2단계 하드 선택', '적 체력 1.55배·양면 기습·결계 수축! 골드 1.45배 보상이 지급돼요.', 'border-amber-400');
     });
 
     document.getElementById('btn-diff-hell').addEventListener('click', () => {
@@ -7993,7 +8435,7 @@
       saveData.difficulty = 'hell';
       persistSave();
       renderLobby();
-      showToastBanner('💀 야근 불지옥 모드 적용', '적 물량·체력이 2.2배 폭증하는 극한 난이도! (골드 1.4배 보상)', 'border-rose-400');
+      showToastBanner('💀 3단계 지옥 선택', '적 체력 2.35배·예고 단축·무료 회복 삭제! 골드 2.0배 대보상이 지급돼요.', 'border-rose-400');
     });
 
     function tryConsumeEnergyAndStart() {
@@ -8080,6 +8522,7 @@
       evaluateWeaponUnlocks(true);
       persistSave();
       document.getElementById('hud-root').classList.add('hidden');
+      document.getElementById('dash-hud-wrap').classList.add('hidden');
       document.getElementById('boss-bar-wrap').classList.add('hidden');
       document.getElementById('lobby-modal').classList.remove('hidden');
       renderLobby();
@@ -8200,6 +8643,7 @@
       m.classList.add('hidden');
       m.classList.remove('flex');
       document.getElementById('hud-root').classList.add('hidden');
+      document.getElementById('dash-hud-wrap').classList.add('hidden');
       document.getElementById('boss-bar-wrap').classList.add('hidden');
       document.getElementById('lobby-modal').classList.remove('hidden');
       applyLobbyTabState('upgrades');
@@ -8335,7 +8779,7 @@
       const starStr = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
       const tagsArr = Array.from(qaState.tags);
       return [
-        `📋 [동네 서바이버 내부 테스트 피드백]`,
+        `📋 [한국에서 살아남기 내부 테스트 피드백]`,
         `• 작성자: ${author}`,
         `• 조작감: ${starStr(qaState.ratings.control)} (${qaState.ratings.control}/5)`,
         `• 타격감·진화: ${starStr(qaState.ratings.combat)} (${qaState.ratings.combat}/5)`,
@@ -8456,8 +8900,7 @@
       const baseInput = document.getElementById('cfg-base-url');
       const hookInput = document.getElementById('cfg-webhook-url');
       const formInput = document.getElementById('cfg-form-url');
-      const liveOriginUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent.goog') && window.location.hostname !== 'unused.url') ? (window.location.origin + window.location.pathname) : 'https://your-id.github.io/dongnae-survivor/';
-      if (!baseInput.value) baseInput.value = qaState.baseUrl || liveOriginUrl;
+      if (!baseInput.value) baseInput.value = qaState.baseUrl || 'https://dongnae-survivor.netlify.app/';
       if (!hookInput.value && qaState.webhookUrl) hookInput.value = qaState.webhookUrl;
       if (!formInput.value && qaState.formUrl) formInput.value = qaState.formUrl;
       refreshGeneratedShareUrl();
@@ -8465,8 +8908,7 @@
     }
 
     function refreshGeneratedShareUrl() {
-      const fallbackOriginUrl = (window.location.protocol.startsWith('http') && !window.location.hostname.includes('usercontent.goog') && window.location.hostname !== 'unused.url') ? (window.location.origin + window.location.pathname) : 'https://your-id.github.io/dongnae-survivor/';
-      const rawBase = (document.getElementById('cfg-base-url').value || fallbackOriginUrl).trim();
+      const rawBase = (document.getElementById('cfg-base-url').value || 'https://dongnae-survivor.netlify.app/').trim();
       const hook = (document.getElementById('cfg-webhook-url').value || '').trim();
       const form = (document.getElementById('cfg-form-url').value || '').trim();
       const unlock = document.getElementById('cfg-auto-unlock').checked;
@@ -8554,7 +8996,7 @@
       const shareUrl = refreshGeneratedShareUrl();
       const unlock = document.getElementById('cfg-auto-unlock').checked;
       const msg = [
-        `🎮 [동네 서바이버 : 지옥철 웨이브] 사내 플레이 테스트 요청`,
+        `🎮 [한국에서 살아남기 : 지옥철 웨이브] 사내 플레이 테스트 요청`,
         `• 테스트 링크: ${shareUrl}`,
         `• 조작법: 모바일/PC 화면 어디든 한 손 드래그 (공격·조준 100% 자동)`,
         unlock ? `• 테스터 특전: 전 캐릭터·무기 14종·배속 모드가 즉시 해금되어 있어요!` : `• 테스트 목적: 신규 유저 초반 성장 템포 및 첫인상 밸런스 점검`,
@@ -8581,7 +9023,7 @@
 
       if (navigator.share) {
         try {
-          await navigator.share({ title: '동네 서바이버 테스트 피드백', text: report });
+          await navigator.share({ title: '한국에서 살아남기 테스트 피드백', text: report });
           showToastBanner('✅ 피드백 공유 완료!', '소중한 의견과 플레이 기록이 전달됐어요.', 'border-emerald-400');
           return;
         } catch (_) {}
