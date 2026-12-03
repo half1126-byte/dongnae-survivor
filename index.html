@@ -3120,7 +3120,7 @@
         * (1 + (player.passives.toolbox || 0) * 0.12)
         * (1 + hotLv * 0.08);
       const bossDmgMult = (1 + ginLv * 0.16) * (1 + (rel.tonic || 0) * 0.12);
-      const areaMult = (isNormal ? 1.05 : 1.0) * (1 + (player.passives.tape || 0) * 0.14 + (player.passives.gas || 0) * 0.07);
+      const areaMult = 0.82 * (1 + (player.passives.tape || 0) * 0.12 + (player.passives.gas || 0) * 0.06); // 밸런스: 무기 범위 전체 -18%, 노말 범위 보너스 제거
       const cdMult = h.cd
         * (momentumActive ? 0.90 : 1.0)
         * ((game.overdriveTimer || 0) > 0 ? 0.78 : 1.0)
@@ -4223,7 +4223,7 @@
           bat.cdTimer = Math.max(0.28, (bat.evolved ? 0.58 : 0.96 - bat.level * 0.08) * st.cdMult);
           const near = findNearestEnemy(9.0);
           const ang = near ? Math.atan2(near.z - player.z, near.x - player.x) : player.aimAngle;
-          const reach = (bat.evolved ? 5.6 : 4.3 + bat.level * 0.28) * st.areaMult;
+          const reach = (bat.evolved ? 5.0 : 4.0 + bat.level * 0.24) * st.areaMult; // 밸런스: 범위 하향
           const dmg = (bat.evolved ? 125 : 27 + bat.level * 12) * st.dmgMult; // 밸런스: 진화 체감 상향
 
           SFX.batSwing();
@@ -4484,7 +4484,7 @@
       // 9. NEW WEAPON: NEIGHBORHOOD MOSQUITO SMOKE FOGGER (Slowing & Poisoning Aura!)
       const fg = player.weapons.fogger;
       if (fg && player.fogAuraMesh) {
-        const rad = (fg.evolved ? 5.2 : 3.4 + fg.level * 0.32) * st.areaMult;
+        const rad = (fg.evolved ? 4.4 : 3.0 + fg.level * 0.28) * st.areaMult; // 밸런스: 최대 범위 무기 추가 하향
         const pulse = 1 + Math.sin(game.time * 5) * 0.06;
         player.fogAuraMesh.position.set(player.x, 0.035, player.z);
         player.fogAuraMesh.rotation.y += dt * (fg.evolved ? 1.8 : 0.9);
@@ -4544,7 +4544,7 @@
         mic.cdTimer -= dt;
         if (mic.cdTimer <= 0) {
           mic.cdTimer = Math.max(0.75, (mic.evolved ? 1.15 : 2.35 - mic.level * 0.16) * st.cdMult);
-          const rad = (mic.evolved ? 6.4 : 4.2 + mic.level * 0.35) * st.areaMult;
+          const rad = (mic.evolved ? 5.4 : 3.8 + mic.level * 0.30) * st.areaMult; // 밸런스: 최대 범위 무기 추가 하향
           const dmg = (mic.evolved ? 68 : 26 + mic.level * 9) * st.dmgMult;
           const waves = mic.evolved ? 2 : 1;
           const micRunId = game.runId;
