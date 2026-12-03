@@ -4414,7 +4414,7 @@
                 x: player.x, z: player.z,
                 vx: Math.cos(a) * 5.2, vz: Math.sin(a) * 5.2,
                 life: 3.2, tick: 0,
-                r: 3.2 * st.areaMult,
+                r: 3.9 * st.areaMult, // 밸런스: 범위 하향 후 진화가 더 약해지지 않도록 보정
                 dmg: 58 * st.dmgMult, // 밸런스: 진화 후 광역 약화 보정
                 mesh
               });
