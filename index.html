@@ -3737,7 +3737,7 @@
         transparent: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
-        opacity: isNormal ? 0.42 : 0.54
+        opacity: isNormal ? 0.60 : 0.62
       });
       const mesh = new THREE.Mesh(groundQuadGeo, mat);
       mesh.position.set(cx, 0.032, cz);
@@ -6938,13 +6938,30 @@
         game.bossArena.mesh.rotation.y += dt * 0.85;
         const outDist = Math.hypot(player.x - game.bossArena.x, player.z - game.bossArena.z);
         if (outDist > game.bossArena.r && game.mode === 'playing') {
-          game.bossArena.zapTick -= dt;
-          if (game.bossArena.zapTick <= 0) {
-            game.bossArena.zapTick = 0.60;
-            const zapPct = saveData.difficulty === 'normal' ? 0.08 : (saveData.difficulty === 'hard' ? 0.12 : 0.16);
-            hurtPlayer(Math.max(8, Math.round(player.maxHp * zapPct)), st);
-            if (game.paused) return;
+          // 밸런스 4차: 결계 밖 '독 데미지'처럼 느껴지던 지속 피해 정리
+          // 노말 = 피해 없이 결계 안으로 부드럽게 밀어줌 / 하드·지옥 = 경고 표시 + 피해 완화
+          const ba = game.bossArena;
+          if (saveData.difficulty === 'normal') {
+            const k = (outDist - ba.r) / Math.max(0.1, outDist);
+            player.x -= (player.x - ba.x) * k;
+            player.z -= (player.z - ba.z) * k;
+            ba.zapTick -= dt;
+            if (ba.zapTick <= 0) {
+              ba.zapTick = 1.2;
+              pushDamageNumber(player.x, player.z + 0.6, '🚧 보스 결계 안에서 싸워요', true, '#38bdf8');
+            }
+          } else {
+            ba.zapTick -= dt;
+            if (ba.zapTick <= 0) {
+              ba.zapTick = 0.80;
+              pushDamageNumber(player.x, player.z + 0.6, '⚡ 결계 밖! 안으로', true, '#f87171');
+              const zapPct = saveData.difficulty === 'hard' ? 0.06 : 0.10;
+              hurtPlayer(Math.max(6, Math.round(player.maxHp * zapPct)), st);
+              if (game.paused) return;
+            }
           }
+        } else if (game.bossArena) {
+          game.bossArena.zapTick = Math.min(game.bossArena.zapTick, 0.35);
         }
         if (game.bossArena.timer <= 0 || !game.bossArena.bossRef || game.bossArena.bossRef.hp <= 0) {
           entityGroup.remove(game.bossArena.mesh);
