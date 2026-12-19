@@ -1921,6 +1921,7 @@
       REWARDED_AD_ID: 'ait-ad-test-rewarded-id',
       INTERSTITIAL_AD_ID: 'ait-ad-test-interstitial-id',
       rewardedLoaded: false,
+      rewardedRestricted: false,
       modalTimer: null,
       wasBgmPlaying: false,
 
@@ -1962,7 +1963,7 @@
         }
       },
 
-      showRewardedAd(placementLabel, onReward) {
+      showRewardedAd(placementLabel, onReward, { onUnavailable, onDismissed } = {}) {
         unlockAudioOnce();
         if (saveData.vipPass) {
           SFX.levelUp();
@@ -1972,24 +1973,43 @@
         }
 
         const native = window.__AIT_NATIVE_BRIDGE__;
-        if (native && native.isTossApp && native.showFullScreenAd) {
+        if (native?.isTossApp) {
+          if (this.rewardedRestricted || !native.showFullScreenAd) {
+            onUnavailable?.();
+            return;
+          }
+
           this.pauseAudioForExternalSheet();
           let earned = false;
-          native.showFullScreenAd({
-            adGroupId: this.REWARDED_AD_ID,
-            onEvent: (ev) => {
-              if (ev.type === 'userEarnedReward') earned = true;
-              if (ev.type === 'dismissed' || ev.type === 'failedToShow') {
-                this.resumeAudioAfterExternalSheet();
-                this.preloadRewarded();
-                if (earned) onReward();
-              }
-            },
-            onError: () => {
-              this.resumeAudioAfterExternalSheet();
-              this.preloadRewarded();
+          let finished = false;
+          const finish = (outcome, error) => {
+            if (finished) return;
+            finished = true;
+            if (String(error?.code) === '1005') {
+              this.rewardedRestricted = true;
+              this.rewardedLoaded = false;
             }
-          });
+            this.resumeAudioAfterExternalSheet();
+            // Don't immediately request another ad on failures, including NO_AD.
+            if (outcome === 'dismissed') this.preloadRewarded();
+            if (outcome === 'dismissed' && earned) onReward();
+            else if (outcome === 'dismissed') onDismissed?.();
+            else onUnavailable?.();
+          };
+          try {
+            native.showFullScreenAd({
+              adGroupId: this.REWARDED_AD_ID,
+              onEvent: (ev) => {
+                if (ev.type === 'userEarnedReward' && !finished) earned = true;
+                if (ev.type === 'dismissed') finish('dismissed');
+                if (ev.type === 'failedToShow') finish('unavailable', ev);
+              },
+              onError: (error) => finish('unavailable', error)
+            });
+          } catch (error) {
+            if (finished) throw error;
+            finish('unavailable', error);
+          }
           return;
         }
 
@@ -2006,7 +2026,8 @@
           ],
           confirmLabel: '시청 완료 · 보상 받기',
           durationMs: 1100,
-          onConfirm: onReward
+          onConfirm: onReward,
+          onCancel: onDismissed
         });
       },
 
@@ -2123,6 +2144,7 @@
           modal.classList.remove('flex');
           this.resumeAudioAfterExternalSheet();
           if (grant && cfg.onConfirm) cfg.onConfirm();
+          if (!grant && cfg.onCancel) cfg.onCancel();
           game.paused = hasBlockingModalOpen();
         };
 
@@ -8460,15 +8482,40 @@
       showToastBanner('💀 3단계 지옥 선택', '적 체력 2.35배·예고 단축·무료 회복 삭제! 골드 2.0배 대보상이 지급돼요.', 'border-rose-400');
     });
 
+    let startPending = false;
+
     function tryConsumeEnergyAndStart() {
+      if (startPending) return;
       unlockAudioOnce();
-      if (saveData.energy <= 0 && !saveData.vipPass) {
-        AITBridge.showRewardedAd('출근 스태미나 긴급 충전 (+3)', () => {
-          saveData.energy += 3;
-          saveData.energy--;
-          persistSave();
+
+      const controls = ['btn-start-game', 'btn-retry', 'btn-go-lobby']
+        .map(id => document.getElementById(id));
+      const setPending = (pending) => {
+        startPending = pending;
+        controls.forEach(button => { button.disabled = pending; });
+      };
+      const startRun = () => {
+        try {
           SFX.levelUp();
           initRun(false);
+          document.getElementById('gameover-modal').classList.remove('flex');
+        } finally {
+          setPending(false);
+        }
+      };
+
+      if (saveData.energy <= 0 && !saveData.vipPass) {
+        setPending(true);
+        AITBridge.showRewardedAd('출근 스태미나 긴급 충전 (+3)', () => {
+          saveData.energy += 2; // +3 reward, then spend 1 to start.
+          persistSave();
+          startRun();
+        }, {
+          onUnavailable: () => {
+            startRun(); // One run without charging stamina or granting ad rewards.
+            showToastBanner('광고 없이 출격', '광고를 불러올 수 없어 스태미나 충전 없이 시작했어요.', 'border-emerald-400');
+          },
+          onDismissed: () => setPending(false)
         });
         return;
       }
@@ -8476,8 +8523,7 @@
         saveData.energy = Math.max(0, saveData.energy - 1);
         persistSave();
       }
-      SFX.levelUp();
-      initRun(false);
+      startRun();
     }
 
     document.getElementById('btn-start-game').addEventListener('click', tryConsumeEnergyAndStart);
@@ -8653,12 +8699,7 @@
       });
     });
 
-    document.getElementById('btn-retry').addEventListener('click', () => {
-      const m = document.getElementById('gameover-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-      tryConsumeEnergyAndStart();
-    });
+    document.getElementById('btn-retry').addEventListener('click', tryConsumeEnergyAndStart);
 
     document.getElementById('btn-go-lobby').addEventListener('click', () => {
       const m = document.getElementById('gameover-modal');
